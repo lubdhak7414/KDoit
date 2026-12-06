@@ -1,0 +1,358 @@
+# Simplified Chinese translation of KDoit.
+# Copyright (C) 2026 KDoit contributors
+# This file is distributed under the same license as the KDoit package.
+# da-ai-xian-zun <163512031+da-ai-xian-zun@users.noreply.github.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: KDoit 1.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
+"POT-Creation-Date: 2026-12-06 14:18-0500\n"
+"PO-Revision-Date: 2026-12-06 14:18-0500\n"
+"Last-Translator: da-ai-xian-zun <163512031+da-ai-xian-zun@users.noreply.github.com>\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+
+#: contents/ui/AddTaskBar.qml:24
+msgid "New task..."
+msgstr "新任务…"
+
+#: contents/ui/AddTaskBar.qml:32
+msgid "Add task"
+msgstr "添加任务"
+
+#: contents/ui/ConfigGeneral.qml:66
+msgid "General"
+msgstr "常规"
+
+#: contents/ui/ConfigGeneral.qml:72
+msgid "Widget title:"
+msgstr "小部件标题："
+
+#: contents/ui/ConfigGeneral.qml:74
+msgid "My To-Do List"
+msgstr "我的待办"
+
+#: contents/ui/ConfigGeneral.qml:86
+msgid "Tasks file:"
+msgstr "任务文件："
+
+#: contents/ui/ConfigGeneral.qml:88
+msgid "Leave empty for local storage"
+msgstr "留空则使用本地存储"
+
+#: contents/ui/ConfigGeneral.qml:100
+msgid "Point this at a synced folder to share tasks across machines."
+msgstr "指向一个同步文件夹，即可在多台机器之间共享任务。"
+
+#: contents/ui/ConfigGeneral.qml:113
+msgid "Default priority:"
+msgstr "默认优先级："
+
+#: contents/ui/ConfigGeneral.qml:117 contents/ui/TaskDelegate.qml:521
+msgid "Low"
+msgstr "低"
+
+#: contents/ui/ConfigGeneral.qml:118 contents/ui/TaskDelegate.qml:514
+msgid "Medium"
+msgstr "中"
+
+#: contents/ui/ConfigGeneral.qml:119 contents/ui/TaskDelegate.qml:507
+msgid "High"
+msgstr "高"
+
+#: contents/ui/ConfigGeneral.qml:126
+msgid "Priority stripe:"
+msgstr "优先级色条："
+
+#: contents/ui/ConfigGeneral.qml:127
+msgid "Show color stripe on tasks"
+msgstr "在任务上显示彩色色条"
+
+#: contents/ui/ConfigGeneral.qml:133
+msgid "Sublist count color:"
+msgstr "子任务计数颜色："
+
+#: contents/ui/ConfigGeneral.qml:138
+msgid "Accent color (default)"
+msgstr "强调色（默认）"
+
+#: contents/ui/ConfigGeneral.qml:151
+msgid "Reset"
+msgstr "重置"
+
+#: contents/ui/ConfigGeneral.qml:157
+msgid "Sublist count color"
+msgstr "子任务计数颜色"
+
+#: contents/ui/ConfigGeneral.qml:164
+msgid "New tasks:"
+msgstr "新任务："
+
+#: contents/ui/ConfigGeneral.qml:165
+msgid "Add to top of list"
+msgstr "添加到列表顶部"
+
+#: contents/ui/ConfigGeneral.qml:171
+msgid "Completed tasks:"
+msgstr "已完成任务："
+
+#: contents/ui/ConfigGeneral.qml:172
+msgid "Hide completed tasks"
+msgstr "隐藏已完成任务"
+
+#: contents/ui/ConfigGeneral.qml:178
+msgid "Due dates:"
+msgstr "截止日期："
+
+#: contents/ui/ConfigGeneral.qml:179
+msgid "Show Today / Tomorrow / Yesterday"
+msgstr "显示“今天 / 明天 / 昨天”"
+
+#: contents/ui/ConfigGeneral.qml:190
+msgid "Enable live sync:"
+msgstr "启用实时同步："
+
+#: contents/ui/ConfigGeneral.qml:197
+msgid ""
+"Check for external changes every 3 seconds (e.g. Syncthing, shared folder). "
+"Turn off on a single machine to save resources."
+msgstr ""
+"每 3 秒检查一次外部改动（如 Syncthing、共享文件夹）。只在单机使用时可以关掉以"
+"节省资源。"
+
+#: contents/ui/ConfigGeneral.qml:209
+msgid "Markdown export:"
+msgstr "Markdown 导出："
+
+#: contents/ui/ConfigGeneral.qml:210
+msgid "Also write a Markdown file on every save"
+msgstr "每次保存时同时写一份 Markdown 文件"
+
+#: contents/ui/ConfigGeneral.qml:217
+msgid "Markdown file:"
+msgstr "Markdown 文件："
+
+#: contents/ui/ConfigGeneral.qml:220
+msgid "Leave empty to save next to JSON file"
+msgstr "留空则保存在 JSON 文件旁边"
+
+#: contents/ui/ConfigGeneral.qml:233
+msgid ""
+"Uses Obsidian Tasks syntax (checkboxes, dates, priorities, categories). "
+"Leave empty to save next to the JSON file."
+msgstr ""
+"使用 Obsidian Tasks 语法（复选框、日期、优先级、分类）。留空则保存在 JSON 文"
+"件旁边。"
+
+#: contents/ui/ConfigGeneral.qml:241
+msgid "iCalendar export:"
+msgstr "iCalendar 导出："
+
+#: contents/ui/ConfigGeneral.qml:242
+msgid "Export tasks to .ics calendar file"
+msgstr "把任务导出为 .ics 日历文件"
+
+#: contents/ui/ConfigGeneral.qml:250
+msgid ""
+"Writes a .ics file with VTODO components alongside the JSON file. Calendar "
+"apps can subscribe to it for due-date reminders."
+msgstr ""
+"在 JSON 文件旁写一个包含 VTODO 组件的 .ics 文件，日历应用可以订阅它来做截止提"
+"醒。"
+
+#: contents/ui/ConfigGeneral.qml:264
+msgid "Categories:"
+msgstr "分类："
+
+#: contents/ui/ConfigGeneral.qml:296
+msgid "Add:"
+msgstr "添加："
+
+#: contents/ui/ConfigGeneral.qml:303 contents/ui/TaskDelegate.qml:756
+msgid "Category name..."
+msgstr "分类名称…"
+
+#: contents/ui/ConfigGeneral.qml:309
+msgid "Add"
+msgstr "添加"
+
+#: contents/ui/EmptyState.qml:9 contents/ui/main.qml:963
+msgid "Add your first task below"
+msgstr "在下方添加第一个任务"
+
+#: contents/ui/main.qml:18 contents/ui/main.qml:355
+msgid "K Do it!"
+msgstr "K Do it!"
+
+#: contents/ui/main.qml:722
+msgid "Back"
+msgstr "返回"
+
+#: contents/ui/main.qml:743
+msgid "All"
+msgstr "全部"
+
+#: contents/ui/main.qml:764
+msgid "Sort"
+msgstr "排序"
+
+#: contents/ui/main.qml:772 contents/ui/TaskDelegate.qml:504
+msgid "Priority"
+msgstr "优先级"
+
+#: contents/ui/main.qml:776 contents/ui/TaskDelegate.qml:471
+msgid "Due date"
+msgstr "截止日期"
+
+#: contents/ui/main.qml:780
+msgid "Name"
+msgstr "名称"
+
+#: contents/ui/main.qml:784
+msgid "Completed last"
+msgstr "已完成的排最后"
+
+#: contents/ui/main.qml:788
+msgid "Created"
+msgstr "创建时间"
+
+#: contents/ui/main.qml:799
+msgid "Filter"
+msgstr "过滤"
+
+#: contents/ui/main.qml:814 contents/ui/main.qml:1080
+msgid "Import from Markdown"
+msgstr "从 Markdown 导入"
+
+#: contents/ui/main.qml:824
+msgid "Filter tasks..."
+msgstr "过滤任务…"
+
+#: contents/ui/main.qml:961
+msgid "No tasks match your search"
+msgstr "没有匹配的任务"
+
+#: contents/ui/main.qml:962
+msgid "All done! Nice work."
+msgstr "全部完成，干得漂亮。"
+
+#: contents/ui/main.qml:978
+msgid ""
+"The tasks file %1 could not be read, so nothing was written to it. Your "
+"tasks are kept in the widget settings."
+msgstr "无法读取任务文件 %1，因此没有写入。你的任务暂时保留在小部件设置中。"
+
+#: contents/ui/main.qml:980
+msgid ""
+"The folder for %1 does not exist, so nothing was written. Your tasks are "
+"kept in the widget settings."
+msgstr ""
+"%1 所在的文件夹不存在，因此没有写入任何内容。你的任务暂时保留在小部件设置中。"
+
+#: contents/ui/main.qml:982
+msgid ""
+"The tasks file %1 is damaged and was left untouched. Your tasks are kept in "
+"the widget settings."
+msgstr "任务文件 %1 已损坏，未做任何改动。你的任务暂时保留在小部件设置中。"
+
+#: contents/ui/main.qml:984
+msgid ""
+"Tasks could not be saved to %1. Your changes are kept in the widget settings "
+"only."
+msgstr "任务无法保存到 %1。你的改动目前只保留在小部件的设置里。"
+
+#: contents/ui/main.qml:989
+msgid "Retry"
+msgstr "重试"
+
+#: contents/ui/main.qml:1001
+msgid "Task removed"
+msgstr "任务已删除"
+
+#: contents/ui/main.qml:1005
+msgid "Undo"
+msgstr "撤销"
+
+#: contents/ui/main.qml:1032
+msgid "Delete selected"
+msgstr "删除所选"
+
+#: contents/ui/main.qml:1071
+msgid "Delete Completed"
+msgstr "删除已完成"
+
+#: contents/ui/TaskDelegate.qml:150 contents/ui/TaskDelegate.qml:474
+msgid "Today"
+msgstr "今天"
+
+#: contents/ui/TaskDelegate.qml:152 contents/ui/TaskDelegate.qml:482
+msgid "Tomorrow"
+msgstr "明天"
+
+#: contents/ui/TaskDelegate.qml:154
+msgid "Yesterday"
+msgstr "昨天"
+
+#: contents/ui/TaskDelegate.qml:433
+msgid "Edit task"
+msgstr "编辑任务"
+
+#: contents/ui/TaskDelegate.qml:464
+msgid "Open subtasks"
+msgstr "打开子任务"
+
+#: contents/ui/TaskDelegate.qml:491
+msgid "Custom date..."
+msgstr "自定义日期…"
+
+#: contents/ui/TaskDelegate.qml:495
+msgid "Delete date"
+msgstr "清除日期"
+
+#: contents/ui/TaskDelegate.qml:530
+msgid "Category"
+msgstr "分类"
+
+#: contents/ui/TaskDelegate.qml:533
+msgid "None"
+msgstr "无"
+
+#: contents/ui/TaskDelegate.qml:557
+msgid "Custom..."
+msgstr "自定义…"
+
+#: contents/ui/TaskDelegate.qml:563 contents/ui/TaskDelegate.qml:579
+msgid "Rename..."
+msgstr "重命名…"
+
+#: contents/ui/TaskDelegate.qml:570 contents/ui/TaskDelegate.qml:584
+msgid "Delete"
+msgstr "删除"
+
+#: contents/ui/TaskDelegate.qml:616
+msgid "Custom date"
+msgstr "自定义日期"
+
+#: contents/ui/TaskDelegate.qml:656 contents/ui/TaskDelegate.qml:714
+#: contents/ui/TaskDelegate.qml:774
+msgid "Cancel"
+msgstr "取消"
+
+#: contents/ui/TaskDelegate.qml:662 contents/ui/TaskDelegate.qml:720
+#: contents/ui/TaskDelegate.qml:780
+msgid "OK"
+msgstr "确定"
+
+#: contents/ui/TaskDelegate.qml:691
+msgid "Rename task"
+msgstr "重命名任务"
+
+#: contents/ui/TaskDelegate.qml:749
+msgid "Set category"
+msgstr "设置分类"
