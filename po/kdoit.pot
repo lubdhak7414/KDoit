@@ -1,0 +1,350 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR KDoit contributors
+# This file is distributed under the same license as the KDoit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: KDoit 1.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
+"POT-Creation-Date: 2026-11-18 17:23-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: contents/ui/AddTaskBar.qml:24
+msgid "New task..."
+msgstr ""
+
+#: contents/ui/AddTaskBar.qml:32
+msgid "Add task"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:66
+msgid "General"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:72
+msgid "Widget title:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:74
+msgid "My To-Do List"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:86
+msgid "Tasks file:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:88
+msgid "Leave empty for local storage"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:100
+msgid "Point this at a synced folder to share tasks across machines."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:113
+msgid "Default priority:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:117 contents/ui/TaskDelegate.qml:521
+msgid "Low"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:118 contents/ui/TaskDelegate.qml:514
+msgid "Medium"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:119 contents/ui/TaskDelegate.qml:507
+msgid "High"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:126
+msgid "Priority stripe:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:127
+msgid "Show color stripe on tasks"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:133
+msgid "Sublist count color:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:138
+msgid "Accent color (default)"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:151
+msgid "Reset"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:157
+msgid "Sublist count color"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:164
+msgid "New tasks:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:165
+msgid "Add to top of list"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:171
+msgid "Completed tasks:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:172
+msgid "Hide completed tasks"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:178
+msgid "Due dates:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:179
+msgid "Show Today / Tomorrow / Yesterday"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:190
+msgid "Enable live sync:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:197
+msgid ""
+"Check for external changes every 3 seconds (e.g. Syncthing, shared folder). "
+"Turn off on a single machine to save resources."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:209
+msgid "Markdown export:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:210
+msgid "Also write a Markdown file on every save"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:217
+msgid "Markdown file:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:220
+msgid "Leave empty to save next to JSON file"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:233
+msgid ""
+"Uses Obsidian Tasks syntax (checkboxes, dates, priorities, categories). "
+"Leave empty to save next to the JSON file."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:241
+msgid "iCalendar export:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:242
+msgid "Export tasks to .ics calendar file"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:250
+msgid ""
+"Writes a .ics file with VTODO components alongside the JSON file. Calendar "
+"apps can subscribe to it for due-date reminders."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:264
+msgid "Categories:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:296
+msgid "Add:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:303 contents/ui/TaskDelegate.qml:756
+msgid "Category name..."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:309
+msgid "Add"
+msgstr ""
+
+#: contents/ui/EmptyState.qml:9 contents/ui/main.qml:963
+msgid "Add your first task below"
+msgstr ""
+
+#: contents/ui/main.qml:18 contents/ui/main.qml:355
+msgid "K Do it!"
+msgstr ""
+
+#: contents/ui/main.qml:722
+msgid "Back"
+msgstr ""
+
+#: contents/ui/main.qml:743
+msgid "All"
+msgstr ""
+
+#: contents/ui/main.qml:764
+msgid "Sort"
+msgstr ""
+
+#: contents/ui/main.qml:772 contents/ui/TaskDelegate.qml:504
+msgid "Priority"
+msgstr ""
+
+#: contents/ui/main.qml:776 contents/ui/TaskDelegate.qml:471
+msgid "Due date"
+msgstr ""
+
+#: contents/ui/main.qml:780
+msgid "Name"
+msgstr ""
+
+#: contents/ui/main.qml:784
+msgid "Completed last"
+msgstr ""
+
+#: contents/ui/main.qml:788
+msgid "Created"
+msgstr ""
+
+#: contents/ui/main.qml:799
+msgid "Filter"
+msgstr ""
+
+#: contents/ui/main.qml:814 contents/ui/main.qml:1080
+msgid "Import from Markdown"
+msgstr ""
+
+#: contents/ui/main.qml:824
+msgid "Filter tasks..."
+msgstr ""
+
+#: contents/ui/main.qml:961
+msgid "No tasks match your search"
+msgstr ""
+
+#: contents/ui/main.qml:962
+msgid "All done! Nice work."
+msgstr ""
+
+#: contents/ui/main.qml:978
+msgid ""
+"The tasks file %1 could not be read, so nothing was written to it. Your "
+"tasks are kept in the widget settings."
+msgstr ""
+
+#: contents/ui/main.qml:980
+msgid ""
+"The folder for %1 does not exist, so nothing was written. Your tasks are "
+"kept in the widget settings."
+msgstr ""
+
+#: contents/ui/main.qml:982
+msgid ""
+"The tasks file %1 is damaged and was left untouched. Your tasks are kept in "
+"the widget settings."
+msgstr ""
+
+#: contents/ui/main.qml:984
+msgid ""
+"Tasks could not be saved to %1. Your changes are kept in the widget settings "
+"only."
+msgstr ""
+
+#: contents/ui/main.qml:989
+msgid "Retry"
+msgstr ""
+
+#: contents/ui/main.qml:1001
+msgid "Task removed"
+msgstr ""
+
+#: contents/ui/main.qml:1005
+msgid "Undo"
+msgstr ""
+
+#: contents/ui/main.qml:1032
+msgid "Delete selected"
+msgstr ""
+
+#: contents/ui/main.qml:1071
+msgid "Delete Completed"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:150 contents/ui/TaskDelegate.qml:474
+msgid "Today"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:152 contents/ui/TaskDelegate.qml:482
+msgid "Tomorrow"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:154
+msgid "Yesterday"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:433
+msgid "Edit task"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:464
+msgid "Open subtasks"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:491
+msgid "Custom date..."
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:495
+msgid "Delete date"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:530
+msgid "Category"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:533
+msgid "None"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:557
+msgid "Custom..."
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:563 contents/ui/TaskDelegate.qml:579
+msgid "Rename..."
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:570 contents/ui/TaskDelegate.qml:584
+msgid "Delete"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:616
+msgid "Custom date"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:656 contents/ui/TaskDelegate.qml:714
+#: contents/ui/TaskDelegate.qml:774
+msgid "Cancel"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:662 contents/ui/TaskDelegate.qml:720
+#: contents/ui/TaskDelegate.qml:780
+msgid "OK"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:691
+msgid "Rename task"
+msgstr ""
+
+#: contents/ui/TaskDelegate.qml:749
+msgid "Set category"
+msgstr ""
