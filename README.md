@@ -73,7 +73,7 @@ When enabled, KDoit writes `tasks.ics` next to `tasks.json`. Only tasks with due
 
 ## Translations
 
-Every user-visible string is an `i18n()` call. The template lives in `po/kdoit.pot`, translated catalogs in `po/<lang>.po`.
+Every string in the interface is an `i18n()` call; only the sample tasks shown on first run stay in English. The template lives in `po/kdoit.pot`, translated catalogs in `po/<lang>.po`.
 
 ```bash
 ./Messages.sh      # regenerate po/kdoit.pot — needs gettext, nothing else
