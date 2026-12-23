@@ -644,6 +644,8 @@ PlasmaComponents.ItemDelegate {
                             id: yearSpin
                             from: 2000
                             to: 2100
+                            // The default uses digit grouping ("2,026").
+                            textFromValue: function(value) { return String(value) }
                             onValueChanged: {
                                 var maxDay = new Date(yearSpin.value, monthSpin.value, 0).getDate()
                                 daySpin.to = maxDay
