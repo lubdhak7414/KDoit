@@ -822,10 +822,8 @@ ListModel {
                     { cas: false, intent: "export", backup: false, snapshot: false }))
         }
         if (cfg.enableIcsExport) {
-            var ics = _buildIcs()
-            if (ics !== null)
-                cmds = cmds.concat(_buildWriteCmds(_icsPath(), ics,
-                    { cas: false, intent: "export", backup: false, snapshot: false }))
+            cmds = cmds.concat(_buildWriteCmds(_icsPath(), _buildIcs(),
+                { cas: false, intent: "export", backup: false, snapshot: false }))
         }
         if (cmds.length > 0)
             _startJob({ kind: "export", path: _path, cmds: cmds, intent: "export" })
@@ -1164,7 +1162,8 @@ ListModel {
         allLines.push("END:VTODO")
     }
 
-    // Returns the iCalendar text, or null when no task has a due date.
+    // Returns the iCalendar text. Written even when no task has a due date, so
+    // the file does not keep tasks that were deleted or lost their date.
     function _buildIcs() {
         var dtstamp = _toIcalTimestamp(new Date().toISOString())
 
@@ -1173,12 +1172,10 @@ ListModel {
         allLines.push("VERSION:2.0")
         allLines.push("PRODID:-//KDoit//KDoit//EN")
 
-        var vtodoCount = 0
         for (var i = 0; i < count; i++) {
             var t = get(i)
             if (!t.dueDate || t.dueDate === "") continue
             _addVtodoLines(allLines, t, null, dtstamp)
-            vtodoCount++
             var sub = t.sublist
             var subCount = (sub && typeof sub.count === "number") ? sub.count : (sub ? sub.length || 0 : 0)
             for (var j = 0; j < subCount; j++) {
@@ -1186,8 +1183,6 @@ ListModel {
                 _addVtodoLines(allLines, s, t.uuid, dtstamp)
             }
         }
-
-        if (vtodoCount === 0) return null
 
         allLines.push("END:VCALENDAR")
 

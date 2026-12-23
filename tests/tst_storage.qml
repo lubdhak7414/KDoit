@@ -559,6 +559,24 @@ TestCase {
         compare(fileTitles(p), ["A", "B"])
     }
 
+    function test_20_ics_drops_last_dated_task() {
+        var d = mkdir("t20")
+        var p = d + "/tasks.json"
+        var t = task("u-a", "Dated", "2025-01-01T00:00:00.000Z")
+        t.dueDate = "2025-03-01"
+        writeFile(p, doc([t, task("u-b", "B", "2025-01-01T00:00:00.000Z")]))
+        var h = harness({ storagePath: p, migratedToFile: true, enableIcsExport: true })
+        settle(h)
+        h.model.addTask("C", 1, false)
+        settle(h)
+        verify(readFile(d + "/tasks.ics").indexOf("SUMMARY:Dated") !== -1)
+        h.model.removeTask(0)
+        settle(h)
+        var ics = readFile(d + "/tasks.ics")
+        compare(ics.indexOf("VTODO"), -1, "deleted task still in the calendar")
+        verify(ics.indexOf("END:VCALENDAR") !== -1)
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"
