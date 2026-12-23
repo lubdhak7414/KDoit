@@ -727,6 +727,7 @@ PlasmoidItem {
                 PlasmaExtras.Heading {
                     level: 3
                     text: root.currentTitle
+                    textFormat: Text.PlainText
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }

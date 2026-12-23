@@ -359,6 +359,8 @@ PlasmaComponents.ItemDelegate {
         PlasmaComponents.Label {
             id: titleLabel
             text: delegate.title
+            // A title is user text: never parse it as HTML (or load its images).
+            textFormat: Text.PlainText
             elide: Text.ElideRight
             maximumLineCount: 1
             Layout.fillWidth: true
@@ -368,7 +370,9 @@ PlasmaComponents.ItemDelegate {
             Controls.ToolTip {
                 visible: titleLabel.truncated && delegate.hovered
                 delay: Kirigami.Units.toolTipDelay
-                text: titleLabel.text
+                // ToolTip has no textFormat; a zero-width space after "<" keeps
+                // Qt from detecting HTML tags.
+                text: titleLabel.text.replace(/</g, "<\u200b")
                 width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 20)
             }
         }
@@ -407,6 +411,7 @@ PlasmaComponents.ItemDelegate {
                     anchors.right: parent.right
                     visible: delegate.category !== ""
                     text: "#" + delegate.category
+                    textFormat: Text.PlainText
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     color: Kirigami.Theme.disabledTextColor
                 }
