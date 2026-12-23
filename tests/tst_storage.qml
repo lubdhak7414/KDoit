@@ -524,6 +524,18 @@ TestCase {
         compare(fileTitles(p), ["A2", "B", "C"])
     }
 
+    function test_18_markdown_hash_in_title_round_trip() {
+        var h = harness({ storagePath: mkdir("t18") + "/tasks.json", migratedToFile: true })
+        settle(h)
+        var m = h.model
+        m.append(m.normalizeTask({ uuid: "a-1", title: "Fix issue #5", priority: 2, dueDate: "2025-03-01" }))
+        m.append(m.normalizeTask({ uuid: "a-2", title: "Fix issue #6", priority: 0, category: "My Cat" }))
+        m.append(m.normalizeTask({ uuid: "a-3", title: "Plain", priority: 1 }))
+        var back = m._parseMarkdown(m._serializeMarkdown())
+        compare(back.map(function(t) { return [t.title, t.priority, t.dueDate, t.category].join("|") }),
+                ["Fix issue #5|2|2025-03-01|", "Fix issue #6|0||My Cat", "Plain|1||"])
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

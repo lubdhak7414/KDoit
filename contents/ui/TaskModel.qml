@@ -1227,7 +1227,9 @@ ListModel {
             }
             var category = ""
             var catMatch = /(?:^|\s)#([^\s#]+(?:\s+[^\s#]+)*)$/.exec(text)
-            if (catMatch) {
+            // Without a category, a "#5" in the title would match up to the end
+            // and swallow the priority and date after it.
+            if (catMatch && !/\u23EB|\uD83D\uDD3C|\uD83D\uDD3D|\uD83D\uDCC5/.test(catMatch[1])) {
                 category = catMatch[1]
                 text = text.substring(0, catMatch.index).trim()
             }
