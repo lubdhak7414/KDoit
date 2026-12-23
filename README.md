@@ -71,6 +71,27 @@ Point all machines at the same file via Syncthing (or any sync tool) and enable 
 
 When enabled, KDoit writes `tasks.ics` next to `tasks.json`. Only tasks with due dates are exported. Import it into Thunderbird, GNOME Calendar, or subscribe via any CalDAV client for due-date reminders.
 
+## Translations
+
+Every user-visible string is an `i18n()` call. The template lives in `po/kdoit.pot`, translated catalogs in `po/<lang>.po`.
+
+```bash
+./Messages.sh      # regenerate po/kdoit.pot — needs gettext, nothing else
+```
+
+Plasma resolves an applet's translations by catalog name. For this widget that is `plasma_applet_com.github.lubdhak7414.kdoit`, so the compiled `.mo` has to be named after the plugin id — otherwise the lookup fails silently and everything stays English:
+
+```bash
+msgfmt -o /tmp/plasma_applet_com.github.lubdhak7414.kdoit.mo po/zh_CN.po
+mkdir -p ~/.local/share/locale/zh_CN/LC_MESSAGES
+cp /tmp/plasma_applet_com.github.lubdhak7414.kdoit.mo ~/.local/share/locale/zh_CN/LC_MESSAGES/
+systemctl --user restart plasma-plasmashell.service    # or log out and back in
+```
+
+Catalogs are source-only on purpose: no CMake and no `ki18n` plumbing, so installing stays a single `kpackagetool6 -i`.
+
+Included: `zh_CN` (Simplified Chinese).
+
 ## FAQ
 
 **Does it work on X11 and Wayland?**
