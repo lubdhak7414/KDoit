@@ -79,16 +79,13 @@ Every user-visible string is an `i18n()` call. The template lives in `po/kdoit.p
 ./Messages.sh      # regenerate po/kdoit.pot — needs gettext, nothing else
 ```
 
-Plasma resolves an applet's translations by catalog name. For this widget that is `plasma_applet_com.github.lubdhak7414.kdoit`, so the compiled `.mo` has to be named after the plugin id — otherwise the lookup fails silently and everything stays English:
+Translations ship inside the widget under `contents/locale`, so installing stays a single `kpackagetool6 -i` with no CMake. After editing a `.po` file, recompile it and commit both:
 
 ```bash
-msgfmt -o /tmp/plasma_applet_com.github.lubdhak7414.kdoit.mo po/zh_CN.po
-mkdir -p ~/.local/share/locale/zh_CN/LC_MESSAGES
-cp /tmp/plasma_applet_com.github.lubdhak7414.kdoit.mo ~/.local/share/locale/zh_CN/LC_MESSAGES/
-systemctl --user restart plasma-plasmashell.service    # or log out and back in
+msgfmt -c -o contents/locale/zh_CN/LC_MESSAGES/plasma_applet_com.github.lubdhak7414.kdoit.mo po/zh_CN.po
 ```
 
-Catalogs are source-only on purpose: no CMake and no `ki18n` plumbing, so installing stays a single `kpackagetool6 -i`.
+The `.mo` has to be named after the plugin id, otherwise Plasma silently falls back to English.
 
 Included: `zh_CN` (Simplified Chinese).
 
