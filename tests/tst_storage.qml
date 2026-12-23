@@ -577,6 +577,19 @@ TestCase {
         verify(ics.indexOf("END:VCALENDAR") !== -1)
     }
 
+    function test_21_file_mode_is_kept() {
+        var d = mkdir("t21")
+        var p = d + "/tasks.json"
+        writeFile(p, doc([task("u-a", "A", "2025-01-01T00:00:00.000Z")]))
+        run("chmod 600 -- " + q(p))
+        var h = harness({ storagePath: p, migratedToFile: true })
+        settle(h)
+        h.model.addTask("B", 1, false)
+        settle(h)
+        compare(fileTitles(p), ["A", "B"])
+        compare(run("stat -c %a -- " + q(p)).out.trim(), "600")
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

@@ -372,6 +372,7 @@ ListModel {
                         "while IFS= read -r f; do rm -f -- \"$f\"; done; " +
                 "fi; " +
             "fi; " +
+            "if [ -e \"$R\" ]; then chmod --reference=\"$R\" -- \"$T\" 2>/dev/null || true; fi; " +
             "sync -d \"$T\" 2>/dev/null || true; " +
             "mv -f -- \"$T\" \"$R\"; T=; " +
             "echo \"KDOIT-WRITE:OK $(stat -L -c '%y %s' -- \"$P\")\""
