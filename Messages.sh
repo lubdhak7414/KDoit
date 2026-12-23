@@ -6,7 +6,8 @@
 #
 # Deliberately build-tool free, in the spirit of the rest of the project: this
 # only needs gettext, no CMake and no ki18n plumbing. Every user-visible string
-# is a plain i18n() call in contents/ui/*.qml.
+# is an i18n(), i18nc(), i18np() or i18ncp() call in contents/ui/*.qml or
+# contents/config/*.qml.
 
 set -e
 
@@ -24,13 +25,16 @@ cd "$basedir"
 "$XGETTEXT" \
     --from-code=UTF-8 \
     --language=JavaScript \
-    --keyword=i18n \
     --keyword=i18n:1 \
+    --keyword=i18nc:1c,2 \
+    --keyword=i18np:1,2 \
+    --keyword=i18ncp:1c,2,3 \
     --package-name=KDoit \
     --package-version="${version:-unknown}" \
     --msgid-bugs-address=https://github.com/lubdhak7414/KDoit/issues \
     --copyright-holder="KDoit contributors" \
     --output="$pofile" \
-    contents/ui/*.qml
+    contents/ui/*.qml \
+    contents/config/*.qml
 
 echo "wrote $pofile"

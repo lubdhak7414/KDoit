@@ -7,16 +7,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KDoit 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
-"POT-Creation-Date: 2026-12-06 14:18-0500\n"
+"POT-Creation-Date: 2026-11-19 04:23+0600\n"
 "PO-Revision-Date: 2026-12-06 14:18-0500\n"
-"Last-Translator: da-ai-xian-zun <163512031+da-ai-xian-zun@users.noreply.github.com>\n"
+"Last-Translator: da-ai-xian-zun <163512031+da-ai-xian-"
+"zun@users.noreply.github.com>\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-
 
 #: contents/ui/AddTaskBar.qml:24
 msgid "New task..."
@@ -26,7 +26,7 @@ msgstr "新任务…"
 msgid "Add task"
 msgstr "添加任务"
 
-#: contents/ui/ConfigGeneral.qml:66
+#: contents/ui/ConfigGeneral.qml:66 contents/config/config.qml:7
 msgid "General"
 msgstr "常规"
 
@@ -271,6 +271,11 @@ msgstr "任务无法保存到 %1。你的改动目前只保留在小部件的设
 msgid "Retry"
 msgstr "重试"
 
+#: contents/ui/main.qml:1000
+msgid "1 task removed"
+msgid_plural "%1 tasks removed"
+msgstr[0] "已删除 %1 个任务"
+
 #: contents/ui/main.qml:1001
 msgid "Task removed"
 msgstr "任务已删除"
@@ -278,6 +283,16 @@ msgstr "任务已删除"
 #: contents/ui/main.qml:1005
 msgid "Undo"
 msgstr "撤销"
+
+#: contents/ui/main.qml:1025
+msgid "%1 selected"
+msgid_plural "%1 selected"
+msgstr[0] "已选择 %1 项"
+
+#: contents/ui/main.qml:1026
+msgid "%1 task"
+msgid_plural "%1 tasks"
+msgstr[0] "%1 个任务"
 
 #: contents/ui/main.qml:1032
 msgid "Delete selected"
