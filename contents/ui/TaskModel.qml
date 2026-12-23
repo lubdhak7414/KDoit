@@ -1340,6 +1340,10 @@ ListModel {
                     if (get(ti).title === parsed.title) { existsByTitle = true; break }
                 }
                 if (!existsByTitle) {
+                    // Importing a task that was deleted here brings it back, as
+                    // undo does; otherwise the next sync would delete it again.
+                    var wasDeleted = parsed.uuid && _tombs[parsed.uuid] !== undefined
+                    _removeTomb(parsed.uuid)
                     var newTask = normalizeTask({
                         uuid: parsed.uuid || newUuid(),
                         title: parsed.title,
@@ -1349,7 +1353,7 @@ ListModel {
                         dueDate: parsed.dueDate,
                         sublist: parsed.sublist,
                         createdAt: now,
-                        modifiedAt: parsed.modifiedAt || now
+                        modifiedAt: wasDeleted ? now : (parsed.modifiedAt || now)
                     })
                     if (addToTop) {
                         insert(0, newTask)

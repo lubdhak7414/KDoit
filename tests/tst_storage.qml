@@ -536,6 +536,29 @@ TestCase {
                 ["Fix issue #5|2|2025-03-01|", "Fix issue #6|0||My Cat", "Plain|1||"])
     }
 
+    function test_19_imported_deleted_task_survives_sync() {
+        var d = mkdir("t19")
+        var p = d + "/tasks.json"
+        writeFile(p, doc([task("a-1", "A", "2025-01-01T00:00:00.000Z"),
+                          task("b-2", "B", "2025-01-01T00:00:00.000Z")]))
+        var h = harness({ storagePath: p, migratedToFile: true, syncEnabled: true })
+        settle(h)
+        var md = h.model._serializeMarkdown()
+        h.model.removeTask(1)
+        settle(h)
+        compare(fileTitles(p), ["A"])
+        compare(h.model.importFromMarkdown(md).imported, 1)
+        settle(h)
+        compare(fileTitles(p), ["A", "B"])
+        // Another machine that still holds the tombstone writes the file.
+        writeFile(p, doc([task("a-1", "A", "2025-01-01T00:00:00.000Z")],
+                         [{ uuid: "b-2", deletedAt: "2026-01-01T00:00:00.000Z" }]))
+        h.model.requestRead()
+        settle(h)
+        compare(titles(h.model), ["A", "B"])
+        compare(fileTitles(p), ["A", "B"])
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"
