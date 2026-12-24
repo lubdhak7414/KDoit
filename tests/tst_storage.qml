@@ -715,6 +715,56 @@ TestCase {
         compare(fileTitles(p), row.titles)
     }
 
+    function test_26_clock_skew_data() {
+        var ahead = new Date(Date.now() + 3600000).toISOString()
+        return [
+            { tag: "milliseconds", ahead: ahead },
+            { tag: "no milliseconds", ahead: ahead.substring(0, 19) + "Z" }
+        ]
+    }
+
+    function test_26_clock_skew(row) {
+        var d = mkdir("t26-" + _seq)
+        var p = d + "/tasks.json"
+        var theirs = task("aa", "fast clock", row.ahead)
+        var other = task("bb", "B", row.ahead)
+        writeFile(p, doc([theirs, other]))
+        var cfg = { storagePath: p, migratedToFile: true, syncEnabled: true }
+        var h = harness(cfg)
+        settle(h)
+        h.model.setTaskProperty(0, "title", "my edit")
+        settle(h)
+        verify(h.model.get(0).modifiedAt > row.ahead, h.model.get(0).modifiedAt)
+        // The other machine still holds the old copies.
+        var o = harness(Object.assign({ tasksJson: JSON.stringify([theirs, other]) }, cfg))
+        settle(o)
+        compare(titles(o.model), ["B", "my edit"])
+        h.model.removeTask(1)
+        settle(h)
+        verify(h.model._tombs["bb"] > row.ahead)
+        o.model.requestRead()
+        settle(o)
+        compare(titles(o.model), ["my edit"])
+        compare(fileTitles(p), ["my edit"])
+        // Undo beats the tombstone that was stamped ahead of this clock.
+        var tomb = h.model._tombs["bb"]
+        h.model.insertTask(1, other)
+        settle(h)
+        verify(h.model.get(1).modifiedAt > tomb)
+        o.model.requestRead()
+        settle(o)
+        compare(titles(o.model), ["B", "my edit"])
+        // So do the other ways of deleting.
+        h.model.setTaskProperty(0, "done", true)
+        var last = h.model.get(0).modifiedAt
+        h.model.deleteCompleted()
+        verify(h.model._tombs["aa"] > last)
+        last = h.model.get(0).modifiedAt
+        h.model.removeTasks([0])
+        verify(h.model._tombs["bb"] > last)
+        settle(h)
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

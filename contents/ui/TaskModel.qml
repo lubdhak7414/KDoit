@@ -176,9 +176,32 @@ ListModel {
         return dataHome + "/kdoit/tasks.json"
     }
 
+    // Timestamp for a change that replaces one stamped prev: now, but always
+    // later than prev, which may come from a machine whose clock runs ahead.
+    // Merges compare these as strings, so the result must sort after prev too.
+    function _stamp(prev) {
+        var now = new Date().toISOString()
+        var p = _str(prev)
+        var ms = Date.parse(p)
+        if (now > p || isNaN(ms))
+            return now
+        var next = new Date(Math.max(Date.now(), ms + 1)).toISOString()
+        if (next <= p) {
+            // prev is written differently, e.g. without milliseconds.
+            var naive = Date.parse(p.substring(0, 19) + "Z")
+            if (!isNaN(naive))
+                next = new Date(Math.max(Date.parse(next), naive + 1000)).toISOString()
+        }
+        return next
+    }
+
+    function _later(a, b) {
+        return _str(a) > _str(b) ? _str(a) : _str(b)
+    }
+
     function touch(index) {
         if (index >= 0 && index < count)
-            setProperty(index, "modifiedAt", new Date().toISOString())
+            setProperty(index, "modifiedAt", _stamp(get(index).modifiedAt))
     }
 
     // ListModel fixes each role's type on first insert and drops values of any
@@ -282,10 +305,10 @@ ListModel {
         return changed
     }
 
-    function _addTomb(uuid) {
+    function _addTomb(uuid, modifiedAt) {
         if (!uuid) return
         var m = Object.assign({}, _tombs)
-        m[uuid] = new Date().toISOString()
+        m[uuid] = _stamp(_later(modifiedAt, m[uuid]))
         _tombs = m
     }
 
@@ -1396,7 +1419,7 @@ ListModel {
                 if (!existsByTitle) {
                     // Importing a task that was deleted here brings it back, as
                     // undo does; otherwise the next sync would delete it again.
-                    var wasDeleted = parsed.uuid && _tombs[parsed.uuid] !== undefined
+                    var tomb = parsed.uuid ? _tombs[parsed.uuid] : undefined
                     _removeTomb(parsed.uuid)
                     var newTask = normalizeTask({
                         uuid: parsed.uuid || newUuid(),
@@ -1407,7 +1430,8 @@ ListModel {
                         dueDate: parsed.dueDate,
                         sublist: parsed.sublist,
                         createdAt: now,
-                        modifiedAt: wasDeleted ? now : (parsed.modifiedAt || now)
+                        modifiedAt: tomb !== undefined ? _stamp(_later(parsed.modifiedAt, tomb))
+                                                       : (parsed.modifiedAt || now)
                     })
                     if (addToTop) {
                         insert(0, newTask)
@@ -1458,7 +1482,7 @@ ListModel {
 
     function removeTask(index) {
         if (index < 0 || index >= count) return
-        _addTomb(get(index).uuid)
+        _addTomb(get(index).uuid, get(index).modifiedAt)
         remove(index)
         save()
     }
@@ -1467,7 +1491,7 @@ ListModel {
         var sorted = indices.slice().sort(function(a, b) { return b - a })
         for (var i = 0; i < sorted.length; i++) {
             if (sorted[i] >= 0 && sorted[i] < count) {
-                _addTomb(get(sorted[i]).uuid)
+                _addTomb(get(sorted[i]).uuid, get(sorted[i]).modifiedAt)
                 remove(sorted[i], 1)
             }
         }
@@ -1505,6 +1529,8 @@ ListModel {
     // and modifiedAt bumped so a tombstone already synced elsewhere loses.
     function restoreTask(index, task) {
         var t = normalizeTask(task)
+        // Must beat the deletion, which may already be on another machine.
+        var stamp = _stamp(_later(t.modifiedAt, _tombs[t.uuid]))
         _removeTomb(t.uuid)
         var clamped = Math.max(0, Math.min(index, count))
         insert(clamped, {
@@ -1514,7 +1540,7 @@ ListModel {
             priority: t.priority,
             category: t.category,
             createdAt: t.createdAt,
-            modifiedAt: new Date().toISOString(),
+            modifiedAt: stamp,
             dueDate: t.dueDate,
             sublist: normalizeSublist(t.sublist)
         })
@@ -1529,7 +1555,7 @@ ListModel {
         var changed = false
         for (var i = count - 1; i >= 0; i--) {
             if (get(i).done === true) {
-                _addTomb(get(i).uuid)
+                _addTomb(get(i).uuid, get(i).modifiedAt)
                 remove(i)
                 changed = true
             }
@@ -1540,12 +1566,11 @@ ListModel {
 
     function clearCategoryFromAll(oldCategory) {
         var changed = false
-        var now = new Date().toISOString()
         var lower = oldCategory.toLowerCase()
         for (var i = 0; i < count; i++) {
             if (get(i).category.toLowerCase() === lower) {
                 setProperty(i, "category", "")
-                setProperty(i, "modifiedAt", now)
+                touch(i)
                 changed = true
             }
         }
@@ -1555,7 +1580,6 @@ ListModel {
 
     function migrateCategoryCase(managedCats) {
         var changed = false
-        var now = new Date().toISOString()
         for (var i = 0; i < count; i++) {
             var cat = get(i).category
             if (cat === "") continue
