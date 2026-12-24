@@ -765,6 +765,111 @@ TestCase {
         settle(h)
     }
 
+    function test_27_deleted_task_stays_deleted_at_startup_data() {
+        var gone = new Date().toISOString()
+        return [
+            { tag: "sync on", sync: true, deletedAt: gone, expected: ["A"] },
+            { tag: "sync off", sync: false, deletedAt: gone, expected: ["A", "B"] },
+            { tag: "older tombstone", sync: true, deletedAt: "2024-01-01T00:00:00.000Z", expected: ["A", "B"] },
+            { tag: "empty file", sync: true, deletedAt: gone, expected: [], emptyFile: true }
+        ]
+    }
+
+    function test_27_deleted_task_stays_deleted_at_startup(row) {
+        var d = mkdir("t27-" + _seq)
+        var p = d + "/tasks.json"
+        var a = task("aa", "A", "2025-01-01T00:00:00.000Z")
+        var b = task("bb", "B", "2025-01-01T00:00:00.000Z")
+        var tombs = [{ uuid: "bb", deletedAt: row.deletedAt }]
+        if (row.emptyFile)
+            tombs.push({ uuid: "aa", deletedAt: row.deletedAt })
+        writeFile(p, doc(row.emptyFile ? [] : [a], tombs))
+        var h = harness({ storagePath: p, migratedToFile: true, syncEnabled: row.sync,
+                          tasksJson: JSON.stringify([a, b]) })
+        settle(h)
+        compare(titles(h.model), row.expected)
+        compare(fileTitles(p), row.expected)
+    }
+
+    // The five samples as 1.2.0 created them: random ids, modifiedAt = createdAt.
+    function legacySamples(m, tag) {
+        m._addDefaultTasks()
+        var list = m._tasksArray().slice(-5)
+        m.remove(m.count - 5, 5)
+        list.forEach(function(t, i) {
+            t.uuid = tag + "-" + i
+            t.modifiedAt = t.createdAt
+            t.sublist.forEach(function(s, j) { s.uuid = tag + "-" + i + "-" + j })
+        })
+        return list
+    }
+
+    function test_28_two_fresh_machines_share_one_set_of_samples() {
+        var d = mkdir("t28")
+        var h1 = harness({ storagePath: d + "/a.json" })
+        settle(h1)
+        var h2 = harness({ storagePath: d + "/b.json" })
+        settle(h2)
+        compare(h2.model.count, 5)
+        compare(h2.model.get(0).uuid, h1.model.get(0).uuid)
+        compare(h2.model.get(0).modifiedAt, "2000-01-01T00:00:00.000Z")
+        verify(/^[a-f0-9-]{36}$/.test(h1.model.get(4).sublist.get(3).uuid))
+        h2.cfg.storagePath = d + "/a.json"
+        settle(h2)
+        compare(h2.model.count, 5)
+        compare(JSON.parse(readFile(d + "/a.json")).tasks.length, 5)
+    }
+
+    function test_29_untouched_samples_give_way_to_a_file_with_tasks_data() {
+        return [
+            { tag: "current ids", legacy: false },
+            { tag: "random ids from 1.2.0", legacy: true }
+        ]
+    }
+
+    function test_29_untouched_samples_give_way_to_a_file_with_tasks(row) {
+        var d = mkdir("t29-" + _seq)
+        var mine = d + "/mine.json", shared = d + "/shared.json"
+        var h0 = harness({ storagePath: d + "/scratch.json", migratedToFile: true })
+        settle(h0)
+        if (!row.legacy)
+            h0.model._addDefaultTasks()
+        var samples = row.legacy ? legacySamples(h0.model, "old") : h0.model._tasksArray()
+        samples[1].title = "my renamed sample"
+        samples[2].done = true
+        samples[2].modifiedAt = new Date().toISOString()
+        samples[4].sublist[2].done = true          // changed without a new stamp
+        writeFile(mine, doc(samples))
+        writeFile(shared, doc([task("aa", "A", "2025-01-01T00:00:00.000Z")]))
+        var h = harness({ storagePath: mine, migratedToFile: true, tasksJson: JSON.stringify(samples) })
+        settle(h)
+        compare(h.model.count, 5, "samples in the file itself stay")
+        h.cfg.storagePath = shared
+        settle(h)
+        var kept = ["A", "Exit vim", "Fix the bug that only appears on Fridays", "my renamed sample"]
+        compare(titles(h.model), kept)
+        compare(fileTitles(shared), kept)
+        compare(JSON.parse(h.cfg.tasksJson).length, 4)
+        compare(JSON.parse(readFile(shared)).deleted.length, 0)
+    }
+
+    function test_30_edited_sample_survives_failed_first_write() {
+        var d = mkdir("t30")
+        var p = d + "/tasks.json"
+        run("chmod 555 -- " + q(d))
+        var h = harness({ storagePath: p })
+        settle(h)
+        compare(h.model.storageError, "write")
+        h.model.setTaskProperty(0, "title", "edited")
+        settle(h)
+        run("chmod 755 -- " + q(d))
+        writeFile(p, doc([task("aa", "A", "2025-01-01T00:00:00.000Z")]))
+        h.model.retryStorage()
+        settle(h)
+        compare(titles(h.model), ["A", "edited"])
+        compare(fileTitles(p), ["A", "edited"])
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

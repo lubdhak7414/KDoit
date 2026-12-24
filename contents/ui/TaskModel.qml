@@ -14,7 +14,9 @@ import QtCore
 //   kept for destructive merges and for the first write of each session.
 // - Deletions travel between machines as tombstones in the file's "deleted"
 //   array; a local task is only removed when the file carries a tombstone that
-//   is at least as new as the task, and only on live sync reads.
+//   is at least as new as the task, and only with sync on (never right after
+//   the path changed).
+// - Sample tasks nobody has touched give way to a file that has tasks.
 // - The widget-settings copy (cfg.tasksJson) is updated on every save, so a
 //   failed file write never loses the change.
 ListModel {
@@ -54,13 +56,10 @@ ListModel {
     property string _readBase: ""
     property string _lastReadCmd: ""
     property string _bakMode: ""
-    property bool _initialLoad: true
     property bool _noDeleteNextLoad: false
     property bool _sessionSnapshotDone: false
     property int _conflictRetries: 0
     property int _conflictCount: 0
-    property var _sampleUuids: ({})
-    property bool _pendingSamples: false
     property bool _samplesRefused: false
     property var _tombs: ({})
 
@@ -518,9 +517,7 @@ ListModel {
     }
 
     function _handleMainRead(r) {
-        var initial = _initialLoad
         var noDelete = _noDeleteNextLoad
-        _initialLoad = false
         _noDeleteNextLoad = false
 
         var st = r.status
@@ -578,25 +575,24 @@ ListModel {
         _loaded = true
         _clearReadError()
         _mergeTombs(parsed.deleted)
-        if (_pendingSamples && parsed.tasks.length > 0)
-            _dropSamples()
+        var dropped = parsed.tasks.length > 0 ? _dropUntouchedSamples(parsed.tasks) : 0
 
         if (parsed.tasks.length === 0) {
             if (count === 0) return     // nothing on either side
-            if (initial || noDelete || !cfg.syncEnabled) {
-                // Local wins: an empty file never wipes memory on load.
+            if (noDelete || !cfg.syncEnabled) {
+                // Local wins: an empty file alone never wipes memory.
                 save("merge")
                 return
             }
-            // Live sync read: fall through to the tombstone merge, which only
+            // Sync is on: fall through to the tombstone merge, which only
             // removes tasks the file explicitly marks as deleted.
         }
 
-        var allowDelete = cfg.syncEnabled === true && !initial && !noDelete
+        var allowDelete = cfg.syncEnabled === true && !noDelete
         var res = _mergeIncoming(parsed.tasks, parsed.deleted, allowDelete)
         if (res.removed > 0) save("destructive")
         else if (res.changed || res.needWrite) save("merge")
-        if (res.changed || res.removed > 0) modelReloaded()
+        if (res.changed || res.removed > 0 || dropped > 0) modelReloaded()
     }
 
     function _handleBakRead(r) {
@@ -743,23 +739,49 @@ ListModel {
     }
 
     function _injectSamples() {
-        var before = count
         _addDefaultTasks()
-        var m = {}
-        for (var i = before; i < count; i++) m[get(i).uuid] = true
-        _sampleUuids = m
-        _pendingSamples = true
     }
 
-    function _dropSamples() {
-        var m = _sampleUuids
-        for (var i = count - 1; i >= 0; i--) {
-            if (m[get(i).uuid]) remove(i)
+    // True for a sample task still exactly as it was created. Version 1.2.0
+    // and older gave samples random ids and modifiedAt equal to createdAt.
+    function _isUntouchedSample(t) {
+        for (var i = 0; i < _samples.length; i++) {
+            var s = _samples[i]
+            if (s.title !== t.title)
+                continue
+            if (t.modifiedAt !== (t.uuid === _sampleUuid(i, 0) ? _sampleStamp : t.createdAt))
+                return false
+            var due = ""
+            if (s.due !== null) {
+                var created = Date.parse(t.createdAt)
+                if (isNaN(created)) return false
+                due = new Date(created + s.due * 86400000).toISOString().substring(0, 10)
+            }
+            var sub = normalizeSublist(t.sublist)
+            return !t.done && t.priority === s.priority && t.category === s.category
+                && t.dueDate === due && sub.length === s.sub.length
+                && sub.every(function(x, j) { return x.title === s.sub[j][0] && x.done === s.sub[j][1] })
         }
-        _sampleUuids = {}
-        _pendingSamples = false
-        _updateConfigCopy()
-        modelReloaded()
+        return false
+    }
+
+    // Removes untouched sample tasks that fileTasks does not contain, without
+    // recording a deletion. Returns how many were removed.
+    function _dropUntouchedSamples(fileTasks) {
+        var keep = {}
+        for (var k = 0; k < fileTasks.length; k++)
+            keep[_str(fileTasks[k].uuid)] = true
+        var dropped = 0
+        for (var i = count - 1; i >= 0; i--) {
+            var t = get(i)
+            if (!keep[t.uuid] && _isUntouchedSample(t)) {
+                remove(i)
+                dropped++
+            }
+        }
+        if (dropped > 0)
+            _updateConfigCopy()
+        return dropped
     }
 
     // ---------------------------------------------------------------------
@@ -948,8 +970,6 @@ ListModel {
                 _fileSig = (m[2] || "").trim()
                 _fileText = job.text
                 _savedToFile()
-                _pendingSamples = false
-                _sampleUuids = {}
                 _sessionSnapshotDone = true
             }
             _afterIo()
@@ -976,7 +996,7 @@ ListModel {
         if (status === "REFUSED") {
             // The sample tasks were about to land on a non-empty file.
             _samplesRefused = true
-            if (_pendingSamples) _dropSamples()
+            if (_dropUntouchedSamples([]) > 0) modelReloaded()
             _readWanted = true
             _afterIo()
             return
@@ -1012,81 +1032,55 @@ ListModel {
         return _loaded && !_writeBusy && !_readInFlight && !_writeDirty && !_readWanted && !_exportsPending
     }
 
+    // Samples have the same ids everywhere and an old modifiedAt, so two
+    // machines do not end up with two sets, and any real edit or deletion wins.
+    readonly property string _sampleStamp: "2000-01-01T00:00:00.000Z"
+
+    // due: days after creation, or null for no date. sub: [title, done].
+    readonly property var _samples: [
+        { title: "Click the subtask count to open a sublist", priority: 1, category: "", due: null, sub: [
+            ["Tasks can nest one level deep", false],
+            ["Right-click task to date/category/priority", false],
+            ["Drag tasks to reorder", false]] },
+        { title: "Right click and configure KDoit", priority: 1, category: "", due: null, sub: [] },
+        { title: "Fix the bug that only appears on Fridays", priority: 2, category: "Work", due: 0, sub: [
+            ["Reproduce it on a Friday", false],
+            ["Convince yourself it's the framework's fault", false]] },
+        { title: "Reply to that email from three weeks ago", priority: 1, category: "Personal", due: 1, sub: [
+            ["Open the email", false],
+            ["Type 'Hi'", false],
+            ["Panic and close the tab", false]] },
+        { title: "Exit vim", priority: 0, category: "Education", due: null, sub: [
+            ["Try :q", true],
+            ["Try :quit", true],
+            ["Google 'how to exit vim'", false],
+            ["Accept your new life here", false]] }
+    ]
+
+    // Sample number i (from 0); j is 0 for the task, 1.. for its subtasks.
+    function _sampleUuid(i, j) {
+        return "00000000-0000-4000-8000-000000000" + (i + 1) + (j < 10 ? "0" + j : j)
+    }
+
     function _addDefaultTasks() {
-        var now = new Date().toISOString()
-        var today = now.substring(0, 10)
-        var tomorrow = new Date(Date.now() + 86400000).toISOString().substring(0, 10)
-        append(normalizeTask({
-            uuid: newUuid(),
-            title: "Click the subtask count to open a sublist",
-            done: false,
-            priority: 1,
-            category: "",
-            createdAt: now,
-            modifiedAt: now,
-            dueDate: "",
-            sublist: [
-                { uuid: newUuid(), title: "Tasks can nest one level deep", done: false },
-                { uuid: newUuid(), title: "Right-click task to date/category/priority", done: false },
-                { uuid: newUuid(), title: "Drag tasks to reorder", done: false }
-            ]
-        }))
-        append(normalizeTask({
-            uuid: newUuid(),
-            title: "Right click and configure KDoit",
-            done: false,
-            priority: 1,
-            category: "",
-            createdAt: now,
-            modifiedAt: now,
-            dueDate: "",
-            sublist: []
-        }))
-        append(normalizeTask({
-            uuid: newUuid(),
-            title: "Fix the bug that only appears on Fridays",
-            done: false,
-            priority: 2,
-            category: "Work",
-            createdAt: now,
-            modifiedAt: now,
-            dueDate: today,
-            sublist: [
-                { uuid: newUuid(), title: "Reproduce it on a Friday", done: false },
-                { uuid: newUuid(), title: "Convince yourself it's the framework's fault", done: false }
-            ]
-        }))
-        append(normalizeTask({
-            uuid: newUuid(),
-            title: "Reply to that email from three weeks ago",
-            done: false,
-            priority: 1,
-            category: "Personal",
-            createdAt: now,
-            modifiedAt: now,
-            dueDate: tomorrow,
-            sublist: [
-                { uuid: newUuid(), title: "Open the email", done: false },
-                { uuid: newUuid(), title: "Type 'Hi'", done: false },
-                { uuid: newUuid(), title: "Panic and close the tab", done: false }
-            ]
-        }))
-        append(normalizeTask({
-            uuid: newUuid(),
-            title: "Exit vim",
-            done: false,
-            priority: 0,
-            category: "Education",
-            createdAt: now,
-            modifiedAt: now,
-            dueDate: "",
-            sublist: [
-                { uuid: newUuid(), title: "Try :q", done: true },
-                { uuid: newUuid(), title: "Try :quit", done: true },
-                { uuid: newUuid(), title: "Google 'how to exit vim'", done: false },
-                { uuid: newUuid(), title: "Accept your new life here", done: false }
-            ]
-        }))
+        var now = Date.now()
+        var list = _samples.map(function(s, i) {
+            return normalizeTask({
+                uuid: _sampleUuid(i, 0),
+                title: s.title,
+                done: false,
+                priority: s.priority,
+                category: s.category,
+                createdAt: new Date(now).toISOString(),
+                modifiedAt: _sampleStamp,
+                dueDate: s.due === null ? "" : new Date(now + s.due * 86400000).toISOString().substring(0, 10),
+                sublist: s.sub.map(function(x, j) {
+                    return { uuid: _sampleUuid(i, j + 1), title: x[0], done: x[1] }
+                })
+            })
+        })
+        for (var k = 0; k < list.length; k++)
+            append(list[k])
     }
 
     function load() {
