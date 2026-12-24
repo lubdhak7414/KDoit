@@ -518,8 +518,9 @@ ListModel {
     }
 
     function _handleMainRead(r) {
+        // Cleared only by a read that succeeds: until then the new path's
+        // deletion records have not had their one harmless first read.
         var noDelete = _noDeleteNextLoad
-        _noDeleteNextLoad = false
 
         var st = r.status
         if (st === "NODIR" && _path === _defaultPath()) st = "MISSING"
@@ -537,6 +538,7 @@ ListModel {
         }
 
         if (st === "MISSING" || st === "EMPTY") {
+            _noDeleteNextLoad = false
             _fileSig = st === "MISSING" ? "MISSING" : r.sig
             _fileText = ""
             _writeBlocked = false
@@ -572,6 +574,7 @@ ListModel {
             return
         }
 
+        _noDeleteNextLoad = false
         _writeBlocked = false
         _loaded = true
         _clearReadError()

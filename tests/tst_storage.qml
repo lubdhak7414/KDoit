@@ -966,6 +966,26 @@ TestCase {
         compare(titles(h2.model), ["edited after"])
     }
 
+    function test_35_failed_first_read_after_switch_keeps_delete_guard(row) {
+        var d = mkdir("t35-" + _seq)
+        var a = d + "/a.json", b = d + "/b.json"
+        var ta = task("aa", "A", "2025-01-01T00:00:00.000Z")
+        var tb = task("bb", "B", "2025-01-01T00:00:00.000Z")
+        writeFile(a, doc([ta, tb]))
+        run(row.broken + q(b))
+        var h = harness({ storagePath: a, migratedToFile: true, syncEnabled: true })
+        settle(h)
+        h.cfg.storagePath = b
+        settle(h)
+        compare(h.model.storageError, row.error)
+        run("rm -rf -- " + q(b))
+        writeFile(b, doc([tb], [{ uuid: "aa", deletedAt: new Date().toISOString() }]))
+        h.model.retryStorage()
+        settle(h)
+        compare(h.model.storageError, "")
+        compare(titles(h.model), ["A", "B"])
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"
