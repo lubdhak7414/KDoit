@@ -561,8 +561,9 @@ PlasmoidItem {
             return 0
         })
         currentModel.clear()
-        for (var j = 0; j < rows.length; j++)
-            currentModel.append(rows[j])
+        // One call, so that visibleCount is not recounted for every row.
+        if (rows.length > 0)
+            currentModel.append(rows)
         if (isSublistView())
             syncSublist()
         else

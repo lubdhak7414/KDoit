@@ -636,6 +636,10 @@ ListModel {
         for (var i = 0; i < count; i++)
             currentByUuid[get(i).uuid] = i
         var seen = {}
+        // New tasks are appended in one call below: each separate append would
+        // make everything bound to count rescan the list.
+        var added = []
+        var addedByUuid = {}
 
         for (var j = 0; j < incoming.length; j++) {
             var inc = normalizeTask(incoming[j])
@@ -671,11 +675,21 @@ ListModel {
                 var tomb = _tombs[inc.uuid]
                 if (tomb !== undefined && tomb >= inc.modifiedAt)
                     continue            // deleted elsewhere; do not resurrect
-                append(inc)
-                currentByUuid[inc.uuid] = count - 1
+                var at = addedByUuid[inc.uuid]
+                if (at === undefined) {
+                    addedByUuid[inc.uuid] = added.length
+                    added.push(inc)
+                } else if (inc.modifiedAt > added[at].modifiedAt) {
+                    inc.createdAt = added[at].createdAt
+                    added[at] = inc     // same uuid twice: the newer one wins
+                } else if (added[at].modifiedAt > inc.modifiedAt) {
+                    needWrite = true
+                }
                 changed = true
             }
         }
+        if (added.length > 0)
+            append(added)
 
         if (allowDelete) {
             for (var d = count - 1; d >= 0; d--) {
@@ -1085,9 +1099,9 @@ ListModel {
 
     function load() {
         clear()
-        var arr = _parseConfigJson(cfg.tasksJson)
-        for (var i = 0; i < arr.length; i++)
-            append(normalizeTask(arr[i]))
+        var arr = _parseConfigJson(cfg.tasksJson).map(function(t) { return normalizeTask(t) })
+        if (arr.length > 0)
+            append(arr)
         var tombArr = []
         try { tombArr = JSON.parse(cfg.tombstonesJson || "[]") } catch (e) { tombArr = [] }
         _tombs = _pruneTombs(_tombsFromArray(tombArr))

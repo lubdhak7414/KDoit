@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KDoit 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
-"POT-Creation-Date: 2026-12-25 00:54+0600\n"
+"POT-Creation-Date: 2026-12-25 00:57+0600\n"
 "PO-Revision-Date: 2026-12-06 14:18-0500\n"
 "Last-Translator: da-ai-xian-zun <163512031+da-ai-xian-"
 "zun@users.noreply.github.com>\n"
@@ -182,7 +182,7 @@ msgstr "分类名称…"
 msgid "Add"
 msgstr "添加"
 
-#: contents/ui/EmptyState.qml:9 contents/ui/main.qml:976
+#: contents/ui/EmptyState.qml:9 contents/ui/main.qml:977
 msgid "Add your first task below"
 msgstr "在下方添加第一个任务"
 
@@ -190,121 +190,123 @@ msgstr "在下方添加第一个任务"
 msgid "K Do it!"
 msgstr "K Do it!"
 
-#: contents/ui/main.qml:734
+#: contents/ui/main.qml:735
 msgid "Back"
 msgstr "返回"
 
-#: contents/ui/main.qml:756
+#: contents/ui/main.qml:757
 msgid "All"
 msgstr "全部"
 
-#: contents/ui/main.qml:777
+#: contents/ui/main.qml:778
 msgid "Sort"
 msgstr "排序"
 
-#: contents/ui/main.qml:785 contents/ui/TaskDelegate.qml:509
+#: contents/ui/main.qml:786 contents/ui/TaskDelegate.qml:509
 msgid "Priority"
 msgstr "优先级"
 
-#: contents/ui/main.qml:789 contents/ui/TaskDelegate.qml:476
+#: contents/ui/main.qml:790 contents/ui/TaskDelegate.qml:476
 msgid "Due date"
 msgstr "截止日期"
 
-#: contents/ui/main.qml:793
+#: contents/ui/main.qml:794
 msgid "Name"
 msgstr "名称"
 
-#: contents/ui/main.qml:797
+#: contents/ui/main.qml:798
 msgid "Completed last"
 msgstr "已完成的排最后"
 
-#: contents/ui/main.qml:801
+#: contents/ui/main.qml:802
 msgid "Created"
 msgstr "创建时间"
 
-#: contents/ui/main.qml:812
+#: contents/ui/main.qml:813
 msgid "Filter"
 msgstr "过滤"
 
-#: contents/ui/main.qml:827 contents/ui/main.qml:1106
+#: contents/ui/main.qml:828 contents/ui/main.qml:1107
 msgid "Import from Markdown"
 msgstr "从 Markdown 导入"
 
-#: contents/ui/main.qml:837
+#: contents/ui/main.qml:838
 msgid "Filter tasks..."
 msgstr "过滤任务…"
 
-#: contents/ui/main.qml:974
+#: contents/ui/main.qml:975
 msgid "No tasks match your search"
 msgstr "没有匹配的任务"
 
-#: contents/ui/main.qml:975
+#: contents/ui/main.qml:976
 msgid "All done! Nice work."
 msgstr "全部完成，干得漂亮。"
 
-#: contents/ui/main.qml:991
+#: contents/ui/main.qml:992
 msgid ""
 "The tasks file %1 could not be read, so nothing was written to it. Your "
 "tasks are kept in the widget settings."
 msgstr "无法读取任务文件 %1，因此没有写入。你的任务暂时保留在小部件设置中。"
 
-#: contents/ui/main.qml:993
+#: contents/ui/main.qml:994
 msgid ""
 "The folder for %1 does not exist, so nothing was written. Your tasks are "
 "kept in the widget settings."
 msgstr ""
 "%1 所在的文件夹不存在，因此没有写入任何内容。你的任务暂时保留在小部件设置中。"
 
-#: contents/ui/main.qml:995
+#: contents/ui/main.qml:996
 msgid ""
 "The tasks file %1 is damaged and was left untouched. Your tasks are kept in "
 "the widget settings."
 msgstr "任务文件 %1 已损坏，未做任何改动。你的任务暂时保留在小部件设置中。"
 
-#: contents/ui/main.qml:997
+#: contents/ui/main.qml:998
 msgid ""
 "Tasks could not be saved to %1. Your changes are kept in the widget settings "
 "only."
 msgstr "任务无法保存到 %1。你的改动目前只保留在小部件的设置里。"
 
-#: contents/ui/main.qml:1002 contents/ui/main.qml:1015
+#: contents/ui/main.qml:1003 contents/ui/main.qml:1016
 msgid "Retry"
 msgstr "重试"
 
-#: contents/ui/main.qml:1012
+#: contents/ui/main.qml:1013
 msgid ""
 "Not overwritten, because it is not a KDoit export: %1. Move or rename it, "
 "then press Retry."
-msgstr "未覆盖以下文件，因为它们不是 KDoit 导出的文件：%1。请移动或重命名后点击“重试”。"
+msgstr ""
+"未覆盖以下文件，因为它们不是 KDoit 导出的文件：%1。请移动或重命名后点击“重"
+"试”。"
 
-#: contents/ui/main.qml:1026
+#: contents/ui/main.qml:1027
 msgid "1 task removed"
 msgid_plural "%1 tasks removed"
 msgstr[0] "已删除 %1 个任务"
 
-#: contents/ui/main.qml:1027
+#: contents/ui/main.qml:1028
 msgid "Task removed"
 msgstr "任务已删除"
 
-#: contents/ui/main.qml:1031
+#: contents/ui/main.qml:1032
 msgid "Undo"
 msgstr "撤销"
 
-#: contents/ui/main.qml:1051
+#: contents/ui/main.qml:1052
 msgid "%1 selected"
 msgid_plural "%1 selected"
 msgstr[0] "已选择 %1 项"
 
-#: contents/ui/main.qml:1052
+#: contents/ui/main.qml:1053
 msgid "%1 task"
 msgid_plural "%1 tasks"
 msgstr[0] "%1 个任务"
 
-#: contents/ui/main.qml:1058
+#: contents/ui/main.qml:1059
 msgid "Delete selected"
 msgstr "删除所选"
 
-#: contents/ui/main.qml:1097
+#: contents/ui/main.qml:1098
 msgid "Delete Completed"
 msgstr "删除已完成"
 

@@ -870,6 +870,50 @@ TestCase {
         compare(fileTitles(p), ["A", "edited"])
     }
 
+    function test_31_large_lists_are_appended_in_one_step() {
+        var d = mkdir("t31")
+        var p = d + "/tasks.json"
+        var list = []
+        for (var i = 0; i < 1000; i++)
+            list.push(task("t-" + i, "Task " + i, "2025-01-01T00:00:00.000Z",
+                           [{ uuid: "s-" + i, title: "sub " + i, done: false }]))
+        // In pieces: one argument cannot hold the whole list.
+        var text = doc(list)
+        writeFile(p + ".in", "")
+        for (var k = 0; k < text.length; k += 60000)
+            compare(run("printf '%s' " + q(text.substring(k, k + 60000)) + " >> " + q(p + ".in")).code, 0)
+        var h = harness({ storagePath: p, migratedToFile: true })
+        settle(h)
+        var spy = createTemporaryQmlObject('import QtTest; SignalSpy { signalName: "countChanged" }', tc)
+        spy.target = h.model
+        run("cp " + q(p + ".in") + " " + q(p))
+        h.model.requestRead()
+        settle(h)
+        compare(spy.count, 1, "first read of the file")
+        compare(h.model.count, 1000)
+        compare(h.model.get(999).title, "Task 999")
+        compare(h.model.get(999).sublist.get(0).title, "sub 999")
+        var cfg = h.cfg.tasksJson
+        spy.clear()
+        h.model.load()
+        // clear() and one append
+        compare(spy.count, 2, "load from the widget settings")
+        compare(JSON.stringify(h.model._tasksArray()), cfg)
+        settle(h)
+    }
+
+    function test_32_duplicate_uuid_in_file_newer_wins() {
+        var d = mkdir("t32")
+        var p = d + "/tasks.json"
+        var newer = task("aa", "newer", "2025-02-01T00:00:00.000Z")
+        writeFile(p, doc([task("aa", "old", "2025-01-01T00:00:00.000Z"), task("bb", "B", "2025-01-01T00:00:00.000Z"),
+                          newer, task("aa", "oldest", "2024-01-01T00:00:00.000Z")]))
+        var h = harness({ storagePath: p, migratedToFile: true })
+        settle(h)
+        compare(h.model._tasksArray().map(function(t) { return t.title }), ["newer", "B"])
+        compare(fileTitles(p), ["B", "newer"])
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

@@ -7,6 +7,9 @@
 - Edits and deletions are no longer undone when another machine's clock runs ahead.
 - With live sync on, a task deleted on another machine while this one was off no longer comes back at startup.
 - A second machine no longer adds another set of sample tasks: untouched samples are removed when the tasks file already has tasks, and edited ones are kept.
+
+### Faster
+- Sorting and first load no longer freeze the widget on large lists.
 - A tasks file setting that points at some other file no longer replaces it. A tasks file that cannot be understood is now always left untouched.
 
 ## 1.2.0
