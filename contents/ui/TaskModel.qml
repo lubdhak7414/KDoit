@@ -756,14 +756,14 @@ ListModel {
         _addDefaultTasks()
     }
 
-    // True for a sample task still exactly as it was created. Version 1.2.0
-    // and older gave samples random ids and modifiedAt equal to createdAt.
+    // True for a sample task still exactly as it was created: unchanged
+    // content and modifiedAt equal to createdAt.
     function _isUntouchedSample(t) {
         for (var i = 0; i < _samples.length; i++) {
             var s = _samples[i]
             if (s.title !== t.title)
                 continue
-            if (t.modifiedAt !== (t.uuid === _sampleUuid(i, 0) ? _sampleStamp : t.createdAt))
+            if (t.modifiedAt !== t.createdAt)
                 return false
             var due = ""
             if (s.due !== null) {
@@ -1046,10 +1046,9 @@ ListModel {
         return _loaded && !_writeBusy && !_readInFlight && !_writeDirty && !_readWanted && !_exportsPending
     }
 
-    // Samples have the same ids everywhere and an old modifiedAt, so two
-    // machines do not end up with two sets, and any real edit or deletion wins.
-    readonly property string _sampleStamp: "2000-01-01T00:00:00.000Z"
-
+    // Sample ids are random on purpose: with shared ids, deleting or editing
+    // the samples on one machine would act on tasks another machine made out
+    // of its samples. Untouched ones are recognised by content instead.
     // due: days after creation, or null for no date. sub: [title, done].
     readonly property var _samples: [
         { title: "Click the subtask count to open a sublist", priority: 1, category: "", due: null, sub: [
@@ -1071,25 +1070,21 @@ ListModel {
             ["Accept your new life here", false]] }
     ]
 
-    // Sample number i (from 0); j is 0 for the task, 1.. for its subtasks.
-    function _sampleUuid(i, j) {
-        return "00000000-0000-4000-8000-000000000" + (i + 1) + (j < 10 ? "0" + j : j)
-    }
-
     function _addDefaultTasks() {
         var now = Date.now()
-        var list = _samples.map(function(s, i) {
+        var stamp = new Date(now).toISOString()
+        var list = _samples.map(function(s) {
             return normalizeTask({
-                uuid: _sampleUuid(i, 0),
+                uuid: newUuid(),
                 title: s.title,
                 done: false,
                 priority: s.priority,
                 category: s.category,
-                createdAt: new Date(now).toISOString(),
-                modifiedAt: _sampleStamp,
+                createdAt: stamp,
+                modifiedAt: stamp,
                 dueDate: s.due === null ? "" : new Date(now + s.due * 86400000).toISOString().substring(0, 10),
-                sublist: s.sub.map(function(x, j) {
-                    return { uuid: _sampleUuid(i, j + 1), title: x[0], done: x[1] }
+                sublist: s.sub.map(function(x) {
+                    return { uuid: newUuid(), title: x[0], done: x[1] }
                 })
             })
         })

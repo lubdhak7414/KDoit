@@ -804,20 +804,37 @@ TestCase {
         return list
     }
 
-    function test_28_two_fresh_machines_share_one_set_of_samples() {
-        var d = mkdir("t28")
-        var h1 = harness({ storagePath: d + "/a.json" })
-        settle(h1)
-        var h2 = harness({ storagePath: d + "/b.json" })
-        settle(h2)
-        compare(h2.model.count, 5)
-        compare(h2.model.get(0).uuid, h1.model.get(0).uuid)
-        compare(h2.model.get(0).modifiedAt, "2000-01-01T00:00:00.000Z")
-        verify(/^[a-f0-9-]{36}$/.test(h1.model.get(4).sublist.get(3).uuid))
-        h2.cfg.storagePath = d + "/a.json"
-        settle(h2)
-        compare(h2.model.count, 5)
-        compare(JSON.parse(readFile(d + "/a.json")).tasks.length, 5)
+    function test_28_second_machine_cannot_touch_the_first_ones_samples_data() {
+        return [
+            { tag: "deletes its samples", tick: false },
+            { tag: "ticks a sample", tick: true }
+        ]
+    }
+
+    function test_28_second_machine_cannot_touch_the_first_ones_samples(row) {
+        var d = mkdir("t28-" + _seq)
+        var shared = d + "/a.json"
+        var a = harness({ storagePath: shared, syncEnabled: true })
+        settle(a)
+        a.model.setTaskProperty(1, "title", "Pay the rent")
+        settle(a)
+        var b = harness({ storagePath: d + "/b.json", syncEnabled: true })
+        settle(b)
+        verify(b.model.get(1).uuid !== a.model.get(1).uuid)
+        compare(b.model.get(1).modifiedAt, b.model.get(1).createdAt)
+        if (row.tick)
+            b.model.setTaskProperty(1, "done", true)
+        else
+            b.model.removeTasks([0, 1, 2, 3, 4])
+        settle(b)
+        b.cfg.storagePath = shared
+        settle(b)
+        a.model.requestRead()
+        settle(a)
+        compare(a.model.count, row.tick ? 6 : 5)
+        compare(a.model.get(1).title, "Pay the rent")
+        compare(a.model.get(1).done, false)
+        compare(fileTitles(shared), titles(a.model))
     }
 
     function test_29_untouched_samples_give_way_to_a_file_with_tasks_data() {
