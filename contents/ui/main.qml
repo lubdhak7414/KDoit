@@ -993,7 +993,7 @@ PlasmoidItem {
                     case "nodir":
                         return i18n("The folder for %1 does not exist, so nothing was written. Your tasks are kept in the widget settings.", p)
                     case "corrupt":
-                        return i18n("The tasks file %1 is damaged and was left untouched. Your tasks are kept in the widget settings.", p)
+                        return i18n("The tasks file %1 is not a readable task list and was left untouched. Move or rename it, or choose another file, then press Retry. Your tasks are kept in the widget settings.", p)
                     default:
                         return i18n("Tasks could not be saved to %1. Your changes are kept in the widget settings only.", p)
                     }

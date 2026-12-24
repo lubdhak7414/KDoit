@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KDoit 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
-"POT-Creation-Date: 2026-12-25 00:57+0600\n"
+"POT-Creation-Date: 2026-12-25 01:12+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -250,8 +250,9 @@ msgstr ""
 
 #: contents/ui/main.qml:996
 msgid ""
-"The tasks file %1 is damaged and was left untouched. Your tasks are kept in "
-"the widget settings."
+"The tasks file %1 is not a readable task list and was left untouched. Move "
+"or rename it, or choose another file, then press Retry. Your tasks are kept "
+"in the widget settings."
 msgstr ""
 
 #: contents/ui/main.qml:998

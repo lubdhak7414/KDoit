@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KDoit 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
-"POT-Creation-Date: 2026-12-25 00:57+0600\n"
+"POT-Creation-Date: 2026-12-25 01:12+0600\n"
 "PO-Revision-Date: 2026-12-06 14:18-0500\n"
 "Last-Translator: da-ai-xian-zun <163512031+da-ai-xian-"
 "zun@users.noreply.github.com>\n"
@@ -257,9 +257,10 @@ msgstr ""
 
 #: contents/ui/main.qml:996
 msgid ""
-"The tasks file %1 is damaged and was left untouched. Your tasks are kept in "
-"the widget settings."
-msgstr "任务文件 %1 已损坏，未做任何改动。你的任务暂时保留在小部件设置中。"
+"The tasks file %1 is not a readable task list and was left untouched. Move "
+"or rename it, or choose another file, then press Retry. Your tasks are kept "
+"in the widget settings."
+msgstr "任务文件 %1 不是可读取的任务列表，未做任何改动。请移动或重命名该文件，或选择其他文件，然后点击“重试”。你的任务暂时保留在小部件设置中。"
 
 #: contents/ui/main.qml:998
 msgid ""
@@ -379,3 +380,8 @@ msgstr "重命名任务"
 #: contents/ui/TaskDelegate.qml:756
 msgid "Set category"
 msgstr "设置分类"
+
+#~ msgid ""
+#~ "The tasks file %1 is damaged and was left untouched. Your tasks are kept "
+#~ "in the widget settings."
+#~ msgstr "任务文件 %1 已损坏，未做任何改动。你的任务暂时保留在小部件设置中。"
