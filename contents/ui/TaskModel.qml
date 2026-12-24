@@ -200,7 +200,8 @@ ListModel {
 
     function touch(index) {
         if (index >= 0 && index < count)
-            setProperty(index, "modifiedAt", _stamp(get(index).modifiedAt))
+            setProperty(index, "modifiedAt",
+                        _stamp(_later(get(index).modifiedAt, _tombs[get(index).uuid])))
     }
 
     // ListModel fixes each role's type on first insert and drops values of any

@@ -948,6 +948,24 @@ TestCase {
         compare(run("cat -- " + q(f) + ".bak-*").out, movies)
     }
 
+    function test_34_edit_beats_a_deletion_record() {
+        var d = mkdir("t34")
+        var p = d + "/tasks.json"
+        var ahead = new Date(Date.now() + 3600000).toISOString()
+        writeFile(p, doc([], [{ uuid: "aa", deletedAt: ahead }]))
+        var cfg = { storagePath: p, migratedToFile: true,
+                    tasksJson: JSON.stringify([task("aa", "A", "2025-01-01T00:00:00.000Z")]) }
+        var h = harness(cfg)
+        settle(h)
+        h.model.setTaskProperty(0, "title", "edited after")
+        settle(h)
+        verify(h.model.get(0).modifiedAt > ahead)
+        var h2 = harness({ storagePath: p, migratedToFile: true, syncEnabled: true,
+                           tasksJson: h.cfg.tasksJson, tombstonesJson: h.cfg.tombstonesJson })
+        settle(h2)
+        compare(titles(h2.model), ["edited after"])
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"
