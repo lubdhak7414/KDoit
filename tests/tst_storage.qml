@@ -931,6 +931,23 @@ TestCase {
         compare(fileTitles(p), ["B", "newer"])
     }
 
+    function test_33_foreign_list_with_titles_keeps_a_copy() {
+        var d = mkdir("t33")
+        var p = d + "/tasks.json", f = d + "/movies.json"
+        var movies = '[{"title":"Alien","year":1979},{"title":"Heat","year":1995}]'
+        writeFile(p, doc([task("aa", "A", "2025-01-01T00:00:00.000Z")]))
+        writeFile(f, movies)
+        var h = harness({ storagePath: p, migratedToFile: true })
+        settle(h)
+        h.model.addTask("one", 1, false)     // uses up this session's snapshot
+        settle(h)
+        h.cfg.storagePath = f
+        settle(h)
+        h.model.addTask("two", 1, false)     // rewrites the .bak
+        settle(h)
+        compare(run("cat -- " + q(f) + ".bak-*").out, movies)
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

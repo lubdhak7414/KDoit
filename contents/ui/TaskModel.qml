@@ -729,6 +729,7 @@ ListModel {
         _fileText = ""
         _loaded = false
         _noDeleteNextLoad = true
+        _sessionSnapshotDone = false
         _writeBlocked = false
         _conflictRetries = 0
         storageError = ""

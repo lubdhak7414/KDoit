@@ -4,6 +4,7 @@
 
 ### Fixed
 - The Markdown and iCalendar exports no longer overwrite a file that KDoit did not export; an error names the file instead.
+- A JSON file whose entries look like tasks is treated as a tasks file; a timestamped copy of it is now made before the first write after changing the path.
 - Edits and deletions are no longer undone when another machine's clock runs ahead.
 - With live sync on, a task deleted on another machine while this one was off no longer comes back at startup.
 - A second machine no longer adds another set of sample tasks: untouched samples are removed when the tasks file already has tasks, and edited ones are kept.
