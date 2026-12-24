@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KDoit 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/lubdhak7414/KDoit/issues\n"
-"POT-Creation-Date: 2026-11-19 04:23+0600\n"
+"POT-Creation-Date: 2026-12-25 00:54+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,15 +54,15 @@ msgstr ""
 msgid "Default priority:"
 msgstr ""
 
-#: contents/ui/ConfigGeneral.qml:117 contents/ui/TaskDelegate.qml:521
+#: contents/ui/ConfigGeneral.qml:117 contents/ui/TaskDelegate.qml:526
 msgid "Low"
 msgstr ""
 
-#: contents/ui/ConfigGeneral.qml:118 contents/ui/TaskDelegate.qml:514
+#: contents/ui/ConfigGeneral.qml:118 contents/ui/TaskDelegate.qml:519
 msgid "Medium"
 msgstr ""
 
-#: contents/ui/ConfigGeneral.qml:119 contents/ui/TaskDelegate.qml:507
+#: contents/ui/ConfigGeneral.qml:119 contents/ui/TaskDelegate.qml:512
 msgid "High"
 msgstr ""
 
@@ -168,7 +168,7 @@ msgstr ""
 msgid "Add:"
 msgstr ""
 
-#: contents/ui/ConfigGeneral.qml:303 contents/ui/TaskDelegate.qml:756
+#: contents/ui/ConfigGeneral.qml:303 contents/ui/TaskDelegate.qml:763
 msgid "Category name..."
 msgstr ""
 
@@ -176,7 +176,7 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#: contents/ui/EmptyState.qml:9 contents/ui/main.qml:963
+#: contents/ui/EmptyState.qml:9 contents/ui/main.qml:976
 msgid "Add your first task below"
 msgstr ""
 
@@ -184,125 +184,131 @@ msgstr ""
 msgid "K Do it!"
 msgstr ""
 
-#: contents/ui/main.qml:722
+#: contents/ui/main.qml:734
 msgid "Back"
 msgstr ""
 
-#: contents/ui/main.qml:743
+#: contents/ui/main.qml:756
 msgid "All"
 msgstr ""
 
-#: contents/ui/main.qml:764
+#: contents/ui/main.qml:777
 msgid "Sort"
 msgstr ""
 
-#: contents/ui/main.qml:772 contents/ui/TaskDelegate.qml:504
+#: contents/ui/main.qml:785 contents/ui/TaskDelegate.qml:509
 msgid "Priority"
 msgstr ""
 
-#: contents/ui/main.qml:776 contents/ui/TaskDelegate.qml:471
+#: contents/ui/main.qml:789 contents/ui/TaskDelegate.qml:476
 msgid "Due date"
 msgstr ""
 
-#: contents/ui/main.qml:780
+#: contents/ui/main.qml:793
 msgid "Name"
 msgstr ""
 
-#: contents/ui/main.qml:784
+#: contents/ui/main.qml:797
 msgid "Completed last"
 msgstr ""
 
-#: contents/ui/main.qml:788
+#: contents/ui/main.qml:801
 msgid "Created"
 msgstr ""
 
-#: contents/ui/main.qml:799
+#: contents/ui/main.qml:812
 msgid "Filter"
 msgstr ""
 
-#: contents/ui/main.qml:814 contents/ui/main.qml:1080
+#: contents/ui/main.qml:827 contents/ui/main.qml:1106
 msgid "Import from Markdown"
 msgstr ""
 
-#: contents/ui/main.qml:824
+#: contents/ui/main.qml:837
 msgid "Filter tasks..."
 msgstr ""
 
-#: contents/ui/main.qml:961
+#: contents/ui/main.qml:974
 msgid "No tasks match your search"
 msgstr ""
 
-#: contents/ui/main.qml:962
+#: contents/ui/main.qml:975
 msgid "All done! Nice work."
 msgstr ""
 
-#: contents/ui/main.qml:978
+#: contents/ui/main.qml:991
 msgid ""
 "The tasks file %1 could not be read, so nothing was written to it. Your "
 "tasks are kept in the widget settings."
 msgstr ""
 
-#: contents/ui/main.qml:980
+#: contents/ui/main.qml:993
 msgid ""
 "The folder for %1 does not exist, so nothing was written. Your tasks are "
 "kept in the widget settings."
 msgstr ""
 
-#: contents/ui/main.qml:982
+#: contents/ui/main.qml:995
 msgid ""
 "The tasks file %1 is damaged and was left untouched. Your tasks are kept in "
 "the widget settings."
 msgstr ""
 
-#: contents/ui/main.qml:984
+#: contents/ui/main.qml:997
 msgid ""
 "Tasks could not be saved to %1. Your changes are kept in the widget settings "
 "only."
 msgstr ""
 
-#: contents/ui/main.qml:989
+#: contents/ui/main.qml:1002 contents/ui/main.qml:1015
 msgid "Retry"
 msgstr ""
 
-#: contents/ui/main.qml:1000
+#: contents/ui/main.qml:1012
+msgid ""
+"Not overwritten, because it is not a KDoit export: %1. Move or rename it, "
+"then press Retry."
+msgstr ""
+
+#: contents/ui/main.qml:1026
 msgid "1 task removed"
 msgid_plural "%1 tasks removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/main.qml:1001
+#: contents/ui/main.qml:1027
 msgid "Task removed"
 msgstr ""
 
-#: contents/ui/main.qml:1005
+#: contents/ui/main.qml:1031
 msgid "Undo"
 msgstr ""
 
-#: contents/ui/main.qml:1025
+#: contents/ui/main.qml:1051
 msgid "%1 selected"
 msgid_plural "%1 selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/main.qml:1026
+#: contents/ui/main.qml:1052
 msgid "%1 task"
 msgid_plural "%1 tasks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/main.qml:1032
+#: contents/ui/main.qml:1058
 msgid "Delete selected"
 msgstr ""
 
-#: contents/ui/main.qml:1071
+#: contents/ui/main.qml:1097
 msgid "Delete Completed"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:150 contents/ui/TaskDelegate.qml:474
+#: contents/ui/TaskDelegate.qml:150 contents/ui/TaskDelegate.qml:479
 msgid "Today"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:152 contents/ui/TaskDelegate.qml:482
+#: contents/ui/TaskDelegate.qml:152 contents/ui/TaskDelegate.qml:487
 msgid "Tomorrow"
 msgstr ""
 
@@ -310,60 +316,60 @@ msgstr ""
 msgid "Yesterday"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:433
+#: contents/ui/TaskDelegate.qml:438
 msgid "Edit task"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:464
+#: contents/ui/TaskDelegate.qml:469
 msgid "Open subtasks"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:491
+#: contents/ui/TaskDelegate.qml:496
 msgid "Custom date..."
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:495
+#: contents/ui/TaskDelegate.qml:500
 msgid "Delete date"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:530
+#: contents/ui/TaskDelegate.qml:535
 msgid "Category"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:533
+#: contents/ui/TaskDelegate.qml:538
 msgid "None"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:557
+#: contents/ui/TaskDelegate.qml:562
 msgid "Custom..."
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:563 contents/ui/TaskDelegate.qml:579
+#: contents/ui/TaskDelegate.qml:568 contents/ui/TaskDelegate.qml:584
 msgid "Rename..."
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:570 contents/ui/TaskDelegate.qml:584
+#: contents/ui/TaskDelegate.qml:575 contents/ui/TaskDelegate.qml:589
 msgid "Delete"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:616
+#: contents/ui/TaskDelegate.qml:621
 msgid "Custom date"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:656 contents/ui/TaskDelegate.qml:714
-#: contents/ui/TaskDelegate.qml:774
+#: contents/ui/TaskDelegate.qml:663 contents/ui/TaskDelegate.qml:721
+#: contents/ui/TaskDelegate.qml:781
 msgid "Cancel"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:662 contents/ui/TaskDelegate.qml:720
-#: contents/ui/TaskDelegate.qml:780
+#: contents/ui/TaskDelegate.qml:669 contents/ui/TaskDelegate.qml:727
+#: contents/ui/TaskDelegate.qml:787
 msgid "OK"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:691
+#: contents/ui/TaskDelegate.qml:698
 msgid "Rename task"
 msgstr ""
 
-#: contents/ui/TaskDelegate.qml:749
+#: contents/ui/TaskDelegate.qml:756
 msgid "Set category"
 msgstr ""

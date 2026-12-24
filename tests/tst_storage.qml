@@ -590,6 +590,131 @@ TestCase {
         compare(run("stat -c %a -- " + q(p)).out.trim(), "600")
     }
 
+    function test_22_exports_refuse_foreign_files() {
+        var d = mkdir("t22")
+        var p = d + "/tasks.json", md = d + "/journal.md", ics = d + "/tasks.ics"
+        var dated = task("aa", "A", "2025-01-01T00:00:00.000Z")
+        dated.dueDate = "2025-03-01"
+        var journal = "# My journal\nprecious\n", cal = "BEGIN:VCALENDAR\r\nPRODID:-//Other//EN\r\nEND:VCALENDAR\r\n"
+        writeFile(p, doc([dated]))
+        writeFile(md, journal)
+        writeFile(ics, cal)
+        var h = harness({ storagePath: p, migratedToFile: true, markdownExport: true,
+                          markdownPath: md, enableIcsExport: true })
+        settle(h)
+        h.model.addTask("B", 1, false)
+        settle(h)
+        compare(readFile(md), journal)
+        compare(readFile(ics), cal)
+        compare(h.model.exportError, md + ", " + ics)
+        compare(h.model.storageError, "")
+        compare(fileTitles(p), ["A", "B"])
+        noTmpLeftovers(d)
+        // Moving them away and retrying writes both exports.
+        run("mv " + q(md) + " " + q(md + ".mine") + "; mv " + q(ics) + " " + q(ics + ".mine"))
+        h.model.retryExports()
+        settle(h)
+        compare(h.model.exportError, "")
+        verify(readFile(md).indexOf("kdoit-id:aa") !== -1)
+        verify(readFile(ics).indexOf("UID:aa") !== -1)
+    }
+
+    function test_23_markdown_check_data() {
+        var line = "- [ ] A <!-- kdoit-id:aa modifiedAt:2025 -->"
+        return [
+            { tag: "new", text: null, ours: true },
+            { tag: "empty", text: "", ours: true },
+            { tag: "blank", text: "\n\n", ours: true },
+            { tag: "no tasks", text: "# Tasks\n\n", ours: true },
+            { tag: "1.2.0 export", text: "# Tasks\n\n" + line + "\n  - [x] s <!-- kdoit-id:bb -->\n", ours: true },
+            { tag: "edited, CRLF, front matter", text: "\ufeff---\r\na: 1\r\n---\r\n# Tasks\r\n\r\n" + line + "\r\n- [ ] new\r\n", ours: true },
+            { tag: "own tasks list", text: "# Tasks\n\n- [ ] milk\n", ours: false },
+            { tag: "notes quoting an id", text: "# Notes\n" + line + "\n", ours: false },
+            { tag: "front matter only", text: "---\na: 1\n---\n", ours: false }
+        ]
+    }
+
+    function test_23_markdown_check(row) {
+        var d = mkdir("t23-" + _seq)
+        var p = d + "/tasks.json", md = d + "/tasks.md"
+        writeFile(p, doc([task("aa", "A", "2025-01-01T00:00:00.000Z")]))
+        if (row.text !== null)
+            writeFile(md, row.text)
+        var h = harness({ storagePath: p, migratedToFile: true, markdownExport: true })
+        settle(h)
+        h.model.addTask("B", 1, false)
+        settle(h)
+        compare(h.model.exportError, row.ours ? "" : md)
+        if (row.ours)
+            verify(readFile(md).indexOf("] B") !== -1)
+        else
+            compare(readFile(md), row.text)
+    }
+
+    function test_24_switch_to_foreign_file_writes_nothing_data() {
+        return [
+            { tag: "text", text: "my precious notes\n" },
+            { tag: "string list", text: "[\"a\", \"b\"]" },
+            { tag: "editor tasks.json", text: "{\"version\": \"2.0.0\", \"tasks\": [{\"label\": \"build\"}]}" },
+            { tag: "other list", text: "[{\"name\": \"x\"}]" },
+            { tag: "other object", text: "{\"name\": \"x\"}" }
+        ]
+    }
+
+    function test_24_switch_to_foreign_file_writes_nothing(row) {
+        var d = mkdir("t24-" + _seq)
+        var p = d + "/tasks.json", n = d + "/other.json"
+        writeFile(p, doc([task("aa", "A", "2025-01-01T00:00:00.000Z")]))
+        writeFile(n, row.text)
+        var h = harness({ storagePath: p, migratedToFile: true, syncEnabled: true,
+                          markdownExport: true, enableIcsExport: true })
+        settle(h)
+        h.cfg.storagePath = n
+        settle(h)
+        compare(h.model.storageError, "corrupt")
+        h.model.addTask("B", 1, false)
+        settle(h)
+        h.model.retryStorage()
+        settle(h)
+        compare(readFile(n), row.text)
+        compare(h.model.storageError, "corrupt")
+        compare(run("ls -A -- " + q(d) + " | grep -c '^other' ").out.trim(), "1", "no backups or exports")
+        // A restart with the setting still pointing there leaves it alone too.
+        var h2 = harness({ storagePath: n, migratedToFile: true, tasksJson: h.cfg.tasksJson })
+        settle(h2)
+        compare(readFile(n), row.text)
+        compare(h2.model.storageError, "corrupt")
+        // Switching back saves the change made meanwhile.
+        h.cfg.storagePath = p
+        settle(h)
+        compare(h.model.storageError, "")
+        compare(fileTitles(p), ["A", "B"])
+    }
+
+    function test_25_existing_task_files_still_load_data() {
+        var t = task("aa", "A", "2025-01-01T00:00:00.000Z")
+        return [
+            { tag: "empty file", text: "", titles: ["L"] },
+            { tag: "bare array", text: JSON.stringify([t]), titles: ["A", "L"] },
+            { tag: "no version", text: JSON.stringify({ tasks: [t, null] }), titles: ["A", "L"] },
+            { tag: "BOM", text: "\ufeff" + doc([t]), titles: ["A", "L"] },
+            { tag: "1.2.0", text: doc([t]), titles: ["A", "L"] }
+        ]
+    }
+
+    function test_25_existing_task_files_still_load(row) {
+        var d = mkdir("t25-" + _seq)
+        var p = d + "/tasks.json"
+        writeFile(p, row.text)
+        var h = harness({ storagePath: p, migratedToFile: true,
+                          tasksJson: JSON.stringify([task("ll", "L", "2025-01-01T00:00:00.000Z")]) })
+        settle(h)
+        compare(h.model.storageError, "")
+        h.model.save()
+        settle(h)
+        compare(fileTitles(p), row.titles)
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"

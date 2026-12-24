@@ -357,6 +357,18 @@ PlasmoidItem {
         function onStoragePathChanged() {
             taskModel.storagePathChanged()
         }
+        function onMarkdownExportChanged() {
+            if (taskModel.exportError !== "")
+                taskModel.retryExports()
+        }
+        function onMarkdownPathChanged() {
+            if (taskModel.exportError !== "")
+                taskModel.retryExports()
+        }
+        function onEnableIcsExportChanged() {
+            if (taskModel.exportError !== "")
+                taskModel.retryExports()
+        }
         function onHideCompletedChanged() {
             root.clearSelection()
         }
@@ -989,6 +1001,19 @@ PlasmoidItem {
                     Kirigami.Action {
                         text: i18n("Retry")
                         onTriggered: taskModel.retryStorage()
+                    }
+                ]
+            }
+
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
+                visible: taskModel.exportError !== ""
+                type: Kirigami.MessageType.Error
+                text: i18n("Not overwritten, because it is not a KDoit export: %1. Move or rename it, then press Retry.", taskModel.exportError)
+                actions: [
+                    Kirigami.Action {
+                        text: i18n("Retry")
+                        onTriggered: taskModel.retryExports()
                     }
                 ]
             }

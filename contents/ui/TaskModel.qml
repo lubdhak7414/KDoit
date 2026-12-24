@@ -27,6 +27,9 @@ ListModel {
     // Non-empty when the tasks file cannot be read or written. One of
     // "unreadable", "nodir", "corrupt", "write", "conflict".
     property string storageError: ""
+    // Export files left alone because something other than a KDoit export is
+    // already there (comma-separated paths, "" if none).
+    property string exportError: ""
 
     property bool _started: false
     property string _path: ""
@@ -339,8 +342,20 @@ ListModel {
             "else echo MISSING; fi"
     }
 
+    // A file may be replaced by the Markdown export only if it is empty or
+    // starts (after any front matter) with our "# Tasks" heading and either
+    // has nothing else or has at least one kdoit-id comment.
+    readonly property string _mdCheck:
+        'NR == 1 { sub(/^\\357\\273\\277/, "") } { sub(/\\r$/, "") } ' +
+        '/[^ \\t]/ { any = 1 } ' +
+        'NR == 1 && $0 == "---" { fm = 1; next } fm { if ($0 == "---") fm = 0; next } ' +
+        '!/[^ \\t]/ { next } !h { if ($0 != "# Tasks") exit; h = 1; next } ' +
+        '{ more = 1 } /<!-- kdoit-id:/ { ours = 1 } ' +
+        'END { exit !(!any || (h && (ours || !more))) }'
+
     // Builds the command sequence for one atomic file write.
-    // opts: { cas, expectSig, intent, backup, snapshot }
+    // opts: { cas, expectSig, intent, backup, snapshot, guard }
+    // guard "md" or "ics" refuses to replace a file that is not such an export.
     function _buildWriteCmds(path, content, opts) {
         var b64 = _base64(content)
         var B = path + ".tmp." + _tmpToken + ".b64"
@@ -358,6 +373,11 @@ ListModel {
             "if [ -e \"$P\" ] || [ -L \"$P\" ]; then C=$(stat -L -c '%y %s' -- \"$P\" 2>/dev/null) || C=UNREADABLE; else C=MISSING; fi; " +
             "if [ \"$CAS\" = 1 ] && [ \"$C\" != \"$E\" ]; then echo KDOIT-WRITE:CONFLICT; exit 3; fi; " +
             "if [ -L \"$P\" ]; then R=$(readlink -f -- \"$P\"); else R=$P; fi; " +
+            (opts.guard ?
+                "if [ -e \"$R\" ] && { [ ! -f \"$R\" ] || { [ -s \"$R\" ] && ! " +
+                (opts.guard === "md" ? "LC_ALL=C awk " + _shellArg(_mdCheck)
+                                     : "grep -q '^PRODID:-//KDoit//KDoit//EN'") +
+                " < \"$R\"; }; }; then echo 'KDOIT-WRITE:FOREIGN " + opts.guard + "'; exit 0; fi; " : "") +
             "if [ \"$I\" = defaults ] && [ -s \"$R\" ]; then echo KDOIT-WRITE:REFUSED; exit 4; fi; " +
             "T=\"$R.tmp.$TK\"; " +
             "base64 -d < \"$B\" > \"$T\"; " +
@@ -416,18 +436,30 @@ ListModel {
         return { status: status, sig: sig, content: nl === -1 ? "" : out.substring(nl + 1) }
     }
 
+    // Every entry must look like a task (null entries are skipped), so that
+    // other JSON files with a list in them are not mistaken for ours.
+    function _isTaskList(list) {
+        return list.every(function(t) {
+            return t === null || (_isObject(t) && !Array.isArray(t)
+                                  && (t.title !== undefined || t.uuid !== undefined))
+        })
+    }
+
     // Returns { tasks: [...], deleted: {uuid: deletedAt} } or null if the
     // content is not a recognised task document.
     function _parseDoc(text) {
         var doc
+        if (text.charCodeAt(0) === 0xFEFF)
+            text = text.substring(1)
         try { doc = JSON.parse(text) } catch (e) { return null }
         var tasks = null, deleted = []
         if (Array.isArray(doc)) tasks = doc
-        else if (doc && typeof doc === "object" && Array.isArray(doc.tasks)) {
+        else if (doc && typeof doc === "object" && Array.isArray(doc.tasks)
+                 && (doc.version === undefined || doc.version === 1)) {
             tasks = doc.tasks
             if (Array.isArray(doc.deleted)) deleted = doc.deleted
         }
-        if (tasks === null) return null
+        if (tasks === null || !_isTaskList(tasks)) return null
         tasks = tasks.filter(_isObject)
         return { tasks: tasks, deleted: _tombsFromArray(deleted) }
     }
@@ -504,15 +536,18 @@ ListModel {
         _fileText = parsed === null ? "" : r.content
         if (parsed === null) {
             console.warn("KDoit: tasks file", _path, "could not be parsed")
-            if (count === 0) {
+            // Right after a path switch this is most likely some other file:
+            // leave it alone, and do not fill it from a .bak either.
+            if (count === 0 && !noDelete) {
                 _bakMode = "corrupt"
                 _startRead(_path + ".bak", "bak")
                 return
             }
-            // Keep memory; the write snapshots the damaged file first.
-            _writeBlocked = false
+            // Never write over a file we cannot read; memory stays in the
+            // widget settings until the file is fixed, moved or changed.
+            _writeBlocked = true
             _loaded = true
-            save("destructive")
+            storageError = "corrupt"
             return
         }
 
@@ -664,7 +699,18 @@ ListModel {
         _writeBlocked = false
         _conflictRetries = 0
         storageError = ""
+        exportError = ""
+        _exportsPending = false
         requestRead()
+    }
+
+    // "Retry" from the export error banner, and after export settings change.
+    function retryExports() {
+        exportError = ""
+        if ((cfg.markdownExport || cfg.enableIcsExport) && !_writeBlocked) {
+            _exportsPending = true
+            _pump()
+        }
     }
 
     // "Retry" from the error banner.
@@ -816,18 +862,23 @@ ListModel {
 
     function _startExports() {
         var cmds = []
+        var paths = {}
         if (cfg.markdownExport) {
             var mdPath = _mdPath()
-            if (mdPath !== _path)
+            if (mdPath !== _path) {
+                paths.md = mdPath
                 cmds = cmds.concat(_buildWriteCmds(mdPath, _serializeMarkdown(),
-                    { cas: false, intent: "export", backup: false, snapshot: false }))
+                    { cas: false, intent: "export", backup: false, snapshot: false, guard: "md" }))
+            }
         }
         if (cfg.enableIcsExport) {
-            cmds = cmds.concat(_buildWriteCmds(_icsPath(), _buildIcs(),
-                { cas: false, intent: "export", backup: false, snapshot: false }))
+            paths.ics = _icsPath()
+            cmds = cmds.concat(_buildWriteCmds(paths.ics, _buildIcs(),
+                { cas: false, intent: "export", backup: false, snapshot: false, guard: "ics" }))
         }
         if (cmds.length > 0)
-            _startJob({ kind: "export", path: _path, cmds: cmds, intent: "export" })
+            _startJob({ kind: "export", path: _path, cmds: cmds, intent: "export",
+                        paths: paths, refused: [] })
     }
 
     function _startJob(job) {
@@ -841,6 +892,11 @@ ListModel {
     function shellResult(cmd, exitCode, stdout, stderr) {
         var job = _job
         if (!job || cmd !== job.cmds[_jobIdx]) return
+        if (job.kind === "export") {
+            var foreign = /KDOIT-WRITE:FOREIGN (md|ics)/.exec(stdout || "")
+            if (foreign)
+                job.refused.push(job.paths[foreign[1]])
+        }
         if (_jobIdx < job.cmds.length - 1) {
             if (exitCode === 0) {
                 _jobIdx++
@@ -856,8 +912,10 @@ ListModel {
         _writeBusy = false
 
         if (job.kind === "export") {
-            if (exitCode !== 0 || status !== "OK")
+            if (exitCode !== 0 || (status !== "OK" && status !== "FOREIGN"))
                 console.warn("KDoit export failed:", stderr || stdout)
+            else if (job.path === _path)
+                exportError = job.refused.join(", ")
             _afterIo()
             return
         }

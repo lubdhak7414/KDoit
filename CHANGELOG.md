@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The Markdown and iCalendar exports no longer overwrite a file that KDoit did not export; an error names the file instead.
+- A tasks file setting that points at some other file no longer replaces it. A tasks file that cannot be understood is now always left untouched.
+
 ## 1.2.0
 
 ### New feature
