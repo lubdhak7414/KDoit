@@ -966,6 +966,13 @@ TestCase {
         compare(titles(h2.model), ["edited after"])
     }
 
+    function test_35_failed_first_read_after_switch_keeps_delete_guard_data() {
+        return [
+            { tag: "corrupt", broken: "printf '{broken' > ", error: "corrupt" },
+            { tag: "unreadable", broken: "mkdir -- ", error: "unreadable" }
+        ]
+    }
+
     function test_35_failed_first_read_after_switch_keeps_delete_guard(row) {
         var d = mkdir("t35-" + _seq)
         var a = d + "/a.json", b = d + "/b.json"
