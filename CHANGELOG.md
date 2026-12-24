@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### New feature
+- The widget can be translated, and a Simplified Chinese translation is included. (#8, thanks da-ai-xian-zun)
+
 ### Fixed
 - The Markdown and iCalendar exports no longer overwrite a file that KDoit did not export; an error names the file instead.
 - A tasks file that cannot be read as a task list is no longer overwritten with the widget's copy. If the widget has no tasks and a good `.bak` exists, it is restored from that, and a copy of the damaged file is kept.
@@ -9,6 +12,12 @@
 - Edits and deletions are no longer undone when another machine's clock runs ahead.
 - With live sync on, a task deleted on another machine while this one was off no longer comes back at startup.
 - A second machine no longer adds another set of sample tasks: untouched samples are removed when the tasks file already has tasks, and edited ones are kept.
+- Saving keeps the permissions of the tasks file.
+- Task titles and categories are shown as plain text. Before, HTML tags in a title were rendered and could load an image.
+- The iCalendar file is updated when the last task with a due date is deleted or loses its date.
+- Markdown import keeps the title, priority and due date of a task with a # in its title.
+- A deleted task that is brought back by a Markdown import is no longer removed again by the next sync.
+- The date dialog shows the year without digit grouping.
 
 ### Faster
 - Sorting and first load no longer freeze the widget on large lists.
