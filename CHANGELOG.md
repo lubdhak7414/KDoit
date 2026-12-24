@@ -4,6 +4,7 @@
 
 ### Fixed
 - The Markdown and iCalendar exports no longer overwrite a file that KDoit did not export; an error names the file instead.
+- A tasks file that cannot be read as a task list is no longer overwritten with the widget's copy. If the widget has no tasks and a good `.bak` exists, it is restored from that, and a copy of the damaged file is kept.
 - A JSON file whose entries look like tasks is treated as a tasks file; a timestamped copy of it is now made before the first write after changing the path.
 - Edits and deletions are no longer undone when another machine's clock runs ahead.
 - With live sync on, a task deleted on another machine while this one was off no longer comes back at startup.
@@ -11,7 +12,6 @@
 
 ### Faster
 - Sorting and first load no longer freeze the widget on large lists.
-- A tasks file setting that points at some other file no longer replaces it. A tasks file that cannot be understood is now always left untouched.
 
 ## 1.2.0
 

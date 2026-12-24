@@ -986,6 +986,18 @@ TestCase {
         compare(titles(h.model), ["A", "B"])
     }
 
+    function test_36_recovery_from_bak_keeps_the_damaged_file() {
+        var d = mkdir("t36")
+        var p = d + "/tasks.json"
+        var newer = '{"version": 2, "tasks": [{"title":"from a newer version","uuid":"n1"}]}'
+        writeFile(p, newer)
+        writeFile(p + ".bak", doc([task("aa", "OldBak", "2025-01-01T00:00:00.000Z")]))
+        var h = harness({ storagePath: p, migratedToFile: true })
+        settle(h)
+        compare(titles(h.model), ["OldBak"])
+        compare(run("cat -- " + q(p) + ".bak-*").out, newer)
+    }
+
     function test_14_malformed_fields_keep_every_task() {
         var d = mkdir("t14")
         var p = d + "/tasks.json"
